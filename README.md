@@ -24,7 +24,15 @@ bun run dev        # http://localhost:3000
 | `bun run typecheck` | Typed routes + `tsc --noEmit` |
 | `bun run lint` | ESLint (flat config) |
 | `bun run test` | Vitest + Testing Library |
+| `bun run e2e:install` | One-time: installs Playwright's Chromium into `node_modules/.playwright` (not your home folder) |
+| `bun run e2e:report` | Opens the last Playwright HTML report |
 | `bun run e2e` | Playwright; needs the dev server running on `localhost:3000` (or `BASE_URL`) |
+
+## Running the e2e tests
+
+1. `bun run e2e:install` (once; repeat if `node_modules` is deleted or reinstalled from scratch).
+2. In another terminal, start the app with `bun run dev` and leave it running.
+3. `bun run e2e`. The HTML report goes to `playwright-report/`; open it with `bun run e2e:report`.
 
 ## Editing
 
