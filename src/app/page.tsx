@@ -1,9 +1,38 @@
+import { profile } from "@/content";
+import { About } from "@/features/about";
+import { Contact } from "@/features/contact";
+import { Experience } from "@/features/experience";
 import { Hero } from "@/features/home";
+import { Projects } from "@/features/projects";
+import { Skills } from "@/features/skills";
+import { siteUrl } from "@/lib/site";
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.headline,
+  description: profile.summary,
+  url: siteUrl,
+  email: `mailto:${profile.email}`,
+  address: { "@type": "PostalAddress", addressLocality: profile.location },
+  sameAs: profile.social.filter((link) => link.personal).map((link) => link.url),
+};
 
 export default function HomePage() {
   return (
-    <main>
+    <main id="main" tabIndex={-1} className="outline-none">
+      <script
+        type="application/ld+json"
+        // react-ok: RX-02 JSON-LD from typed content via JSON.stringify; "<" escaped so it cannot close the tag
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }}
+      />
       <Hero />
+      <About />
+      <Experience />
+      <Projects />
+      <Skills />
+      <Contact />
     </main>
   );
 }

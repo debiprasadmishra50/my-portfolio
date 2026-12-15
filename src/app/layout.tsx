@@ -1,21 +1,61 @@
 import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { profile } from "@/content";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { BackToTop } from "@/components/ui/back-to-top";
+import { BlueprintGrid } from "@/components/ui/blueprint-grid";
+import { RevealController } from "@/components/ui/reveal-controller";
+import { sections, siteUrl } from "@/lib/site";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
+const display = Space_Grotesk({ subsets: ["latin"], display: "swap", variable: "--font-space-grotesk" });
+const sans = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
+const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains-mono" });
+
+const title = `${profile.name} | ${profile.headline}`;
+
 export const metadata: Metadata = {
-  title: `${profile.name} | ${profile.headline}`,
+  metadataBase: new URL(siteUrl),
+  title,
   description: profile.summary,
+  alternates: { canonical: "/" },
   icons: { icon: "/icon.svg" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    title,
+    description: profile.summary,
+    siteName: profile.name,
+    locale: "en_US",
+  },
+  twitter: { card: "summary", title, description: profile.summary },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: browser extensions add attributes to <html>/<body> before hydration.
-    // It only applies one level deep, so real mismatches inside the page still warn.
-    <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen antialiased" suppressHydrationWarning>
+    // suppressHydrationWarning: the theme script and browser extensions change <html>/<body> attributes
+    // before hydration. It only applies one level deep, so real mismatches inside the page still warn.
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+      <head>
+        {/* react-ok: RX-02 constant script from src/lib/theme.ts, no user input; sets the theme before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body id="top" className="min-h-screen antialiased" suppressHydrationWarning>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-on-brand"
+        >
+          Skip to content
+        </a>
+        <BlueprintGrid />
+        <SiteHeader items={sections} name={profile.name} />
         {children}
+        <SiteFooter name={profile.name} location={profile.location} />
+        <BackToTop />
+        <RevealController />
       </body>
     </html>
   );
