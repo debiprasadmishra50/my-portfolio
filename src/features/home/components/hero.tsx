@@ -1,20 +1,82 @@
-import { profile } from "@/content";
+import { ArrowDown, ArrowRight, MapPin } from "lucide-react";
+import { featuredProject, profile } from "@/content";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Container } from "@/components/ui/container";
+import { Frame } from "@/components/ui/frame";
+import { HeroDiagram } from "./hero-diagram";
+import { PhotoSlot } from "./photo-slot";
+
+const HERO_METRIC_COUNT = 4;
+
+function splitName(name: string): [string, string] {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return ["", name];
+  return [parts.slice(0, -1).join(" "), parts[parts.length - 1]];
+}
 
 export function Hero() {
+  const [firstNames, lastName] = splitName(profile.name);
+  const metrics = featuredProject.metrics.slice(0, HERO_METRIC_COUNT);
+
   return (
-    <section className="bg-linear-to-br from-blue-600 to-purple-600 px-6 py-24 text-white sm:py-32">
-      <div className="mx-auto max-w-3xl">
-        <p className="text-sm font-medium uppercase tracking-widest text-white/80">{profile.location}</p>
-        <h1 className="mt-4 text-4xl font-bold sm:text-6xl">{profile.name}</h1>
-        <p className="mt-2 text-xl text-white/90 sm:text-2xl">{profile.headline}</p>
-        <p className="mt-6 max-w-2xl text-lg text-white/90">{profile.summary}</p>
-        <a
-          href={`mailto:${profile.email}`}
-          className="mt-8 inline-block rounded-full bg-white px-6 py-3 font-semibold text-purple-700 hover:bg-surface focus-visible:outline-white"
-        >
-          Get in touch
-        </a>
-      </div>
+    <section aria-labelledby="hero-title" className="relative pt-8 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
+      <Container>
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="order-2 lg:order-1">
+            <p className="eyebrow flex items-center gap-2 text-brand">
+              <MapPin aria-hidden="true" className="size-3.5" />
+              {profile.location}
+            </p>
+            <h1 id="hero-title" className="mt-5 text-[clamp(2.75rem,9vw,5.25rem)] font-bold text-ink">
+              {firstNames ? <span className="block">{firstNames}</span> : null}
+              <span className="text-gradient block w-fit pb-1">{lastName}</span>
+            </h1>
+            <p className="mt-5 font-display text-xl font-medium text-ink sm:text-2xl">{profile.headline}</p>
+            <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">{profile.tagline}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="#projects" variant="primary">
+                View projects
+                <ArrowDown aria-hidden="true" className="size-4" />
+              </ButtonLink>
+              <ButtonLink href="#contact" variant="secondary">
+                Get in touch
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </ButtonLink>
+            </div>
+          </div>
+
+          <div className="order-1 mx-auto w-full max-w-[12rem] sm:max-w-[15rem] lg:order-2 lg:max-w-sm">
+            <Frame label="Fig. 01 — portrait" className="p-3 sm:p-4">
+              <PhotoSlot src={profile.photo} alt={profile.photoAlt} />
+              <dl
+                aria-hidden="true"
+                className="mt-3 hidden grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-3 font-mono text-[0.6875rem] uppercase tracking-wider sm:grid"
+              >
+                <dt className="text-muted">Drawn by</dt>
+                <dd className="truncate text-ink">{profile.name}</dd>
+                <dt className="text-muted">Role</dt>
+                <dd className="truncate text-ink">{profile.headline}</dd>
+              </dl>
+            </Frame>
+          </div>
+        </div>
+
+        <Frame label="Fig. 02 — reference architecture" className="mt-14 px-4 py-6 sm:px-8 sm:py-8 lg:mt-20">
+          <HeroDiagram labels={profile.heroDiagram} />
+        </Frame>
+
+        <div className="mt-6">
+          <p className="eyebrow mb-3 text-muted">{featuredProject.title} · in production</p>
+          <dl className="grid grid-cols-2 overflow-hidden rounded-sm border border-line bg-line gap-px lg:grid-cols-4">
+            {metrics.map((metric) => (
+              <div key={metric.label} className="flex flex-col-reverse gap-1 bg-bg/90 px-4 py-5 sm:px-6">
+                <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-muted">{metric.label}</dt>
+                <dd className="text-gradient font-display text-3xl font-bold sm:text-4xl">{metric.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Container>
     </section>
   );
 }

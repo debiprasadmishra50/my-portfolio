@@ -1,0 +1,122 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { initials } from "@/lib/initials";
+
+type NavItem = { id: string; label: string };
+
+
+/** Sticky header: section nav with active-section highlight, theme switch and a mobile disclosure menu. */
+export function SiteHeader({ items, name }: { items: readonly NavItem[]; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const targets = items
+      .map((item) => document.getElementById(item.id))
+      .filter((element): element is HTMLElement => element !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [items]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onHashChange = () => setOpen(false);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [open]);
+
+  const linkClass = (id: string) =>
+    `relative inline-flex min-h-11 items-center px-3 text-sm font-medium transition-colors duration-150 ${
+      active === id ? "text-brand" : "text-muted hover:text-ink"
+    }`;
+
+  return (
+    <header className="bg-header sticky top-0 z-40 border-b border-line backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <a href="#top" className="group inline-flex min-h-11 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="bg-brand-gradient grid size-9 place-items-center rounded-md font-mono text-xs font-bold tracking-wider text-on-brand shadow-[0_0_24px_-4px_var(--color-glow-brand)]"
+          >
+            {initials(name)}
+          </span>
+          <span className="sr-only font-display text-sm font-semibold text-ink sm:not-sr-only">{name}</span>
+        </a>
+
+        <nav aria-label="Sections" className="hidden md:block">
+          <ul className="flex items-center">
+            {items.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined} className={linkClass(item.id)}>
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-3 bottom-2 h-px bg-brand-gradient transition-opacity duration-200 ${
+                      active === item.id ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((value) => !value)}
+            className="inline-flex size-11 items-center justify-center rounded-full border border-line text-ink md:hidden"
+          >
+            {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-menu" aria-label="Sections" hidden={!open} className="border-t border-line md:hidden">
+        <ul className="mx-auto flex max-w-6xl flex-col px-4 py-2 sm:px-6">
+          {items.map((item, index) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                onClick={() => setOpen(false)}
+                aria-current={active === item.id ? "true" : undefined}
+                className={`flex min-h-12 items-center gap-4 border-b border-line text-base font-medium last:border-b-0 ${
+                  active === item.id ? "text-brand" : "text-ink"
+                }`}
+              >
+                <span aria-hidden="true" className="font-mono text-xs text-muted">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}

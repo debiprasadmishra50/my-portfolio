@@ -40,3 +40,6 @@ bun-debug.log*
 .claude*
 script.sh
 CLAUDE.md
+resources/
+docs/project-memory/MEMORY.md
+docs/project-memory/resume-content.md
