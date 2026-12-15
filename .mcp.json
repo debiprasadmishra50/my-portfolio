@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--browser=chrome",
+        "--output-dir",
+        "./playwright-output",
+        "--isolated"
+      ],
+      "env": {
+        "PLAYWRIGHT_BROWSERS_PATH": "${workspaceFolder}/node_modules/.playwright",
+        "PLAYWRIGHT_SKIP_BROWSER_GC": "1"
+      }
+    },
+    "drawio": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@drawio/mcp@1.10.0"
+      ],
+      "env": {
+        "DRAWIO_ICON_SERVICE_URL": "off"
+      }
+    }
+  }
+}
