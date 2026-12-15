@@ -4,6 +4,8 @@ import { CalendarClock, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { initials } from "@/lib/initials";
+import { useActiveSection } from "@/lib/use-active-section";
+import { ScrollProgress } from "./scroll-progress";
 
 type NavItem = { id: string; label: string };
 type BookingLink = { url: string; label: string };
@@ -13,22 +15,8 @@ type SiteHeaderProps = { items: readonly NavItem[]; name: string; booking: Booki
 /** Sticky header: section nav with active-section highlight, booking link, theme switch and a mobile disclosure menu. */
 export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const active = useActiveSection(items);
   const toggleRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const targets = items
-      .map((item) => document.getElementById(item.id))
-      .filter((element): element is HTMLElement => element !== null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, [items]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,6 +128,7 @@ export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
           <ThemeToggle touch />
         </div>
       </div>
+      <ScrollProgress />
     </header>
   );
 }
