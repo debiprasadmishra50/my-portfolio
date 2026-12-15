@@ -5,5 +5,11 @@
       "source": "/opengraph-image",
       "headers": [{ "key": "Content-Type", "value": "image/png" }]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/google93e00427f0ff471d.html",
+      "destination": "/google93e00427f0ff471d"
+    }
   ]
 }
