@@ -24,6 +24,10 @@
       "env": {
         "DRAWIO_ICON_SERVICE_URL": "off"
       }
+    },
+    "vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.com"
     }
   }
 }
