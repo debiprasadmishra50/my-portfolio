@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
@@ -58,6 +59,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteFooter name={profile.name} location={profile.location} booking={profile.booking} />
         <BackToTop />
         <RevealController />
+        {/* Vercel Web Analytics: reports only on Vercel deployments; sends nothing in development. */}
+        <Analytics />
       </body>
     </html>
   );

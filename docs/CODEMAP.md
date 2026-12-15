@@ -43,7 +43,7 @@ Depends on: lib, components, content, features/about, features/contact, features
 
 - routes
   - `error.tsx` — route-level error boundary with a retry action
-  - `layout.tsx` — root layout: page metadata from the profile content and the html/body shell
+  - `layout.tsx` — root layout: page metadata from the profile content, the html/body shell and the Vercel Web Analytics component
   - `not-found.tsx` — 404 page with a link back to home
   - `page.tsx` — home page composing the home feature
 - components
