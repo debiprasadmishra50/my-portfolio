@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowRight, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarClock, MapPin } from "lucide-react";
 import { featuredProject, profile } from "@/content";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Frame } from "@/components/ui/frame";
+import { AvailabilityPanel } from "./availability-panel";
 import { HeroDiagram } from "./hero-diagram";
 import { PhotoSlot } from "./photo-slot";
 
@@ -17,13 +18,15 @@ function splitName(name: string): [string, string] {
 export function Hero() {
   const [firstNames, lastName] = splitName(profile.name);
   const metrics = featuredProject.metrics.slice(0, HERO_METRIC_COUNT);
+  const { booking } = profile;
 
   return (
     <section aria-labelledby="hero-title" className="relative pt-8 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
           <div className="order-2 lg:order-1">
-            <p className="eyebrow flex items-center gap-2 text-brand">
+            <AvailabilityPanel availability={profile.availability} />
+            <p className="eyebrow mt-6 flex items-center gap-2 text-brand">
               <MapPin aria-hidden="true" className="size-3.5" />
               {profile.location}
             </p>
@@ -34,7 +37,12 @@ export function Hero() {
             <p className="mt-5 font-display text-xl font-medium text-ink sm:text-2xl">{profile.headline}</p>
             <p className="mt-4 max-w-xl text-base text-muted sm:text-lg">{profile.tagline}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="#projects" variant="primary">
+              <ButtonLink href={booking.url} variant="primary" external>
+                <CalendarClock aria-hidden="true" className="size-4" />
+                {booking.label}
+                <span className="sr-only">(opens in a new tab)</span>
+              </ButtonLink>
+              <ButtonLink href="#projects" variant="secondary">
                 View projects
                 <ArrowDown aria-hidden="true" className="size-4" />
               </ButtonLink>
