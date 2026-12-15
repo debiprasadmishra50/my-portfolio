@@ -2,7 +2,6 @@ type Box = { label: string; x: number; y: number; w: number; h: number };
 type Layout = { width: number; height: number; boxes: Box[]; fontSize: number };
 
 const WIDE = { width: 1000, nodeW: 158, nodeH: 56, top: 34 };
-const COMPACT = { width: 340, nodeW: 100, nodeH: 42, perRow: 3, rowGap: 56, top: 26 };
 
 function wideLayout(labels: string[]): Layout {
   const gap = (WIDE.width - 4 - labels.length * WIDE.nodeW) / Math.max(labels.length - 1, 1);
@@ -17,29 +16,6 @@ function wideLayout(labels: string[]): Layout {
       w: WIDE.nodeW,
       h: WIDE.nodeH,
     })),
-  };
-}
-
-/** Snake layout for phones: rows of three, every other row right-to-left, so text stays legible. */
-function compactLayout(labels: string[]): Layout {
-  const gap = (COMPACT.width - 4 - COMPACT.perRow * COMPACT.nodeW) / (COMPACT.perRow - 1);
-  const rows = Math.ceil(labels.length / COMPACT.perRow);
-  return {
-    width: COMPACT.width,
-    height: COMPACT.top + rows * COMPACT.nodeH + (rows - 1) * COMPACT.rowGap + 10,
-    fontSize: 11.5,
-    boxes: labels.map((label, index) => {
-      const row = Math.floor(index / COMPACT.perRow);
-      const inRow = index % COMPACT.perRow;
-      const column = row % 2 === 0 ? inRow : COMPACT.perRow - 1 - inRow;
-      return {
-        label,
-        x: 2 + column * (COMPACT.nodeW + gap),
-        y: COMPACT.top + row * (COMPACT.nodeH + COMPACT.rowGap),
-        w: COMPACT.nodeW,
-        h: COMPACT.nodeH,
-      };
-    }),
   };
 }
 
@@ -119,12 +95,53 @@ function Diagram({ layout, idPrefix, className }: { layout: Layout; idPrefix: st
   );
 }
 
+/** Below lg: a vertical stack of real HTML boxes, so labels keep a fixed, legible size and never overflow. */
+function Stack({ labels }: { labels: string[] }) {
+  return (
+    <ol className="mx-auto flex max-w-sm flex-col lg:hidden">
+      {labels.map((label, index) => (
+        <li key={label} className="animate-draw-in flex flex-col items-center" style={{ animationDelay: `${index * 120}ms` }}>
+          {index > 0 && (
+            <svg viewBox="0 0 12 28" className="h-7 w-3 overflow-visible">
+              <path d="M6 0 V20" className="stroke-line-strong" strokeWidth="1.5" fill="none" />
+              <path
+                d="M6 0 V20"
+                className="animate-flow stroke-brand"
+                strokeWidth="2"
+                strokeDasharray="4 8"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path d="M1.5 19 L6 27 L10.5 19 z" className="fill-brand-2" />
+            </svg>
+          )}
+          <div className="relative flex w-full items-center gap-3 overflow-hidden rounded-lg border border-line-strong bg-surface py-3 pl-4 pr-3">
+            <span
+              className={`absolute inset-y-0 left-0 w-[3px] ${index % 2 ? "bg-brand-2" : "bg-brand"}`}
+            />
+            <span className="font-mono text-[0.6875rem] tracking-[0.12em] text-muted">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-center font-mono text-sm font-medium text-ink">{label}</span>
+            <span
+              className="animate-pulse-glow size-1.5 shrink-0 rounded-full bg-brand"
+              style={{ animationDelay: `${index * 900}ms` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Animated system-diagram motif: labelled boxes joined by flowing dashed connectors. */
 export function HeroDiagram({ labels }: { labels: string[] }) {
   return (
     <div role="img" aria-label={`System diagram: ${labels.join(" to ")}`}>
-      <Diagram layout={wideLayout(labels)} idPrefix="diagram-wide" className="hidden sm:block" />
-      <Diagram layout={compactLayout(labels)} idPrefix="diagram-compact" className="sm:hidden" />
+      <Diagram layout={wideLayout(labels)} idPrefix="diagram-wide" className="hidden lg:block" />
+      <div aria-hidden="true">
+        <Stack labels={labels} />
+      </div>
     </div>
   );
 }
