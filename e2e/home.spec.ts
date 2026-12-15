@@ -1,4 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import { profile } from "@/content";
+
+const { availability, booking, photoAlt } = profile;
+
+async function expectBookingLink(link: Locator) {
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", booking.url);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(link).toHaveAttribute("rel", /noreferrer/);
+}
 
 test("home page shows the hero, photo placeholder and logs no console errors", async ({ page }) => {
   const errors: string[] = [];
@@ -11,7 +22,10 @@ test("home page shows the hero, photo placeholder and logs no console errors", a
 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Get in touch" }).first()).toBeEnabled();
-  await expect(page.getByRole("img", { name: /placeholder: photo goes here/ })).toBeVisible();
+  const portrait = page.getByRole("img", { name: photoAlt });
+  await expect(portrait).toBeVisible();
+  await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("img", { name: /placeholder: photo goes here/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -118,5 +132,111 @@ test.describe("contact section", () => {
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", new RegExp(href.replace(/\./g, "\\.")));
     }
+  });
+});
+
+test.describe("availability and booking link", () => {
+  test.describe("desktop", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("hero shows availability; header, hero, contact and footer link to the booking URL", async ({ page }) => {
+      await page.goto("/");
+      const name = new RegExp(`^${booking.label}`);
+
+      const hero = page.locator("section[aria-labelledby='hero-title']");
+      await expect(hero.getByText(availability.status)).toBeVisible();
+      await expect(hero.getByText(availability.workMode, { exact: false }).first()).toBeVisible();
+
+      await expectBookingLink(page.locator("body > header").getByRole("link", { name }));
+      await expectBookingLink(hero.getByRole("link", { name }));
+      const contact = page.locator("#contact");
+      await contact.scrollIntoViewIfNeeded();
+      await expectBookingLink(contact.getByRole("link", { name }));
+      const footer = page.locator("body > footer");
+      await footer.scrollIntoViewIfNeeded();
+      await expectBookingLink(footer.getByRole("link", { name }));
+    });
+  });
+
+  test.describe("mobile 375px", () => {
+    test.use({ viewport: { width: 375, height: 800 } });
+
+    test("header button is visible, the menu has no booking link; hero, contact and footer carry it", async ({ page }) => {
+      await page.goto("/");
+      const name = new RegExp(`^${booking.label}`);
+      const header = page.locator("body > header");
+
+      await expect(header.getByRole("link", { name })).toHaveCount(1);
+      await expectBookingLink(header.getByRole("link", { name }));
+
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.locator("#mobile-menu")).toBeVisible();
+      await expect(page.locator("#mobile-menu").getByRole("link", { name })).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#mobile-menu")).toBeHidden();
+
+      const hero = page.locator("section[aria-labelledby='hero-title']");
+      await expect(hero.getByText(availability.status)).toBeVisible();
+      await expectBookingLink(hero.getByRole("link", { name }));
+      const contact = page.locator("#contact");
+      await contact.scrollIntoViewIfNeeded();
+      await expectBookingLink(contact.getByRole("link", { name }));
+      const footer = page.locator("body > footer");
+      await footer.scrollIntoViewIfNeeded();
+      await expectBookingLink(footer.getByRole("link", { name }));
+    });
+  });
+});
+
+test.describe("theme switch in the mobile menu at 375px", () => {
+  test.use({ viewport: { width: 375, height: 800 } });
+
+  test("theme can be changed from the open menu and the header row has no theme switch", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await expect(page.getByRole("radiogroup", { name: "Theme" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const group = page.getByRole("radiogroup", { name: "Theme" });
+    await expect(group).toBeVisible();
+    await group.getByRole("radio", { name: "Dark" }).click();
+    await expect(group.getByRole("radio", { name: "Dark" })).toBeChecked();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+  });
+});
+
+test.describe("availability bar", () => {
+  const bar = (page: import("@playwright/test").Page) => page.getByRole("complementary", { name: "Availability" });
+
+  test.describe("desktop", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("shows status, every engagement type and the booking link", async ({ page }) => {
+      await page.goto("/");
+      const region = bar(page);
+      await expect(region).toBeVisible();
+      await expect(region.getByText(availability.status)).toBeVisible();
+      for (const engagement of availability.engagements) {
+        await expect(region).toContainText(engagement);
+      }
+      await expect(region.getByText(availability.engagements.join(" · "))).toBeVisible();
+      await expectBookingLink(region.getByRole("link", { name: new RegExp(`^${booking.label}`) }));
+    });
+  });
+
+  test.describe("mobile 375px", () => {
+    test.use({ viewport: { width: 375, height: 800 } });
+
+    test("shows status and booking link, hides engagement types; skip link is the first Tab stop", async ({ page }) => {
+      await page.goto("/");
+      const region = bar(page);
+      await expect(region).toBeVisible();
+      await expect(region.getByText(availability.status)).toBeVisible();
+      await expect(region.getByText(availability.engagements.join(" · "))).toBeHidden();
+      await expectBookingLink(region.getByRole("link", { name: new RegExp(`^${booking.label}`) }));
+
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    });
   });
 });

@@ -31,6 +31,8 @@
   --color-on-brand: var(--on-brand);
   --color-glow-brand: var(--glow-brand);
   --color-glow-brand-2: var(--glow-brand-2);
+  --color-available: var(--available);
+  --color-available-soft: var(--available-soft);
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -53,6 +55,9 @@
   --glow-brand: rgb(42 86 214 / 0.25);
   --glow-brand-2: rgb(107 63 212 / 0.25);
   --header-bg: rgb(255 255 255 / 0.78);
+  /* "Open to work" green: 7.1:1 on --bg, 6.6:1 on --surface. */
+  --available: #166534;
+  --available-soft: rgb(22 101 52 / 0.1);
 }
 
 .dark {
@@ -71,6 +76,9 @@
   --glow-brand: rgb(123 160 255 / 0.55);
   --glow-brand-2: rgb(180 156 255 / 0.55);
   --header-bg: rgb(10 13 31 / 0.72);
+  /* 11:1 on --bg, 10:1 on --surface. */
+  --available: #4ade80;
+  --available-soft: rgb(74 222 128 / 0.14);
 }
 
 @layer base {

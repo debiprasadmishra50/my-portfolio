@@ -49,12 +49,18 @@ bun run dev        # http://localhost:3000
 - **Skill ratings** (`skills.ts`): `rating` is 1 to 5 in 0.5 steps (`1, 1.5, … 5`). Each value shows as stars and a level label from `ratingLevels`: 5 Expert, 4.5 Advanced, 4 Experienced, 3.5 Proficient, 3 Skillful, 2.5 Competent, 2 Beginner, 1.5 Familiar, 1 Novice. The rating also sets the node size and glow on the skills map.
 - **Social links** (`profile.ts`, `social`): `personal` defaults to `true`. Set it to `false` for a page that is not you (for example a company page). Only `personal: true` links go into the Person JSON-LD `sameAs`.
 
+### Availability and booking
+
+- **Booking link** (`profile.booking` in `src/content/profile.ts`): `url` is the public Google Calendar appointment page (https only) and `label` is the button text. It feeds the availability bar, header, hero, contact section and footer, so change it in one place. An invalid URL fails at module load.
+- **Availability** (`profile.availability`): `status` is the headline text (for example "Open to work"), `engagements` lists the types shown as chips, `workMode` and `region` are shown next to them. `engagements` must be a non-empty subset of the fixed `engagementTypes` list (`Full-time`, `Contract`, `Freelance`, `Part-time`); to add a type, extend that list first.
+- The green "available" dot and status text use the `available` token (see Theme colours), so they stay green in both themes.
+
 ### Photo
 
-1. Copy the image into `public/`, for example `public/photo.jpg`.
-2. In `src/content/profile.ts`, set `photo: "/photo.jpg"` and make `photoAlt` describe the picture.
+1. Save the portrait in `public/` as WebP, sized about 800 x 1000 px (4:5, the frame the hero uses). The site uses `images.unoptimized`, so no resizing happens at runtime; export the file at this size, for example `public/my-image.webp`.
+2. In `src/content/profile.ts`, set `photo: "/my-image.webp"` and make `photoAlt` describe the picture.
 
-While `photo` is `null`, the hero shows a marked "Photo goes here" placeholder. No component changes are needed.
+While `photo` is `null`, the hero shows a marked "Photo goes here" placeholder. No component changes are needed. A photo that is not 4:5 is cropped to the frame.
 
 ### CV
 
@@ -65,7 +71,9 @@ There is no CV link in the site yet. Put the file in `public/` (for example `pub
 - Colours come only from the tokens in `src/app/globals.css`. Components use semantic names (`bg-bg`, `bg-surface`, `text-ink`, `text-muted`, `border-line`, `text-brand`, `text-brand-2`); never write hex values in components.
 - To change a colour, edit the semantic tokens: the `:root` block (light theme) and the `.dark` block (dark theme). Keep text at 4.5:1 contrast or better against its background in both.
 - The `@theme` block at the top holds the raw blue and purple palette that the semantic tokens point to.
+- `available` (and `available-soft`) is the green status token, with a light value in `:root` and a dark value in `.dark`. Use `text-available`, `bg-available-soft` or `bg-available` for "available" status only; keep blue and purple for brand accents.
 - The theme preference (light, dark or system) is stored in `localStorage` under `theme`.
+- Below 1024 px the theme switch moves into the mobile menu; the "Book a call" button stays in the header at every width.
 
 ### Pages and layout
 

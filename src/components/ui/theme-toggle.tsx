@@ -63,7 +63,8 @@ function setPreference(pref: ThemePreference) {
 }
 
 /** Light / dark / system switch as a radio group (arrow keys move and select). */
-export function ThemeToggle() {
+/** `touch` keeps 44 px buttons at every width (used inside the mobile menu). */
+export function ThemeToggle({ touch = false }: { touch?: boolean }) {
   const preference = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const buttons = useRef<Partial<Record<ThemePreference, HTMLButtonElement | null>>>({});
 
@@ -101,7 +102,7 @@ export function ThemeToggle() {
             title={label}
             tabIndex={checked ? 0 : -1}
             onClick={() => setPreference(pref)}
-            className={`inline-flex size-11 items-center justify-center rounded-full transition-colors duration-150 sm:size-9 ${
+            className={`inline-flex size-11 items-center justify-center rounded-full transition-colors duration-150 ${touch ? "" : "sm:size-9"} ${
               checked ? "bg-brand-gradient text-on-brand" : "text-muted hover:text-ink"
             }`}
           >

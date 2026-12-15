@@ -15,6 +15,24 @@ export const socialLinkSchema = z.object({
   personal: z.boolean().default(true),
 });
 
+export const engagementTypes = ["Full-time", "Contract", "Freelance", "Part-time"] as const;
+
+const availabilitySchema = z.object({
+  /** Short status line, e.g. "Open to work". */
+  status: z.string().min(1),
+  engagements: z.array(z.enum(engagementTypes)).min(1),
+  /** Where the work happens, e.g. "Remote". */
+  workMode: z.string().min(1),
+  /** Who can hire, e.g. "Worldwide". */
+  region: z.string().min(1),
+});
+
+const bookingSchema = z.object({
+  /** Public appointment-booking page (Google Calendar appointment schedule). */
+  url: z.url({ protocol: /^https$/ }),
+  label: z.string().min(1),
+});
+
 export const profileSchema = z.object({
   name: z.string().min(1),
   headline: z.string().min(1),
@@ -28,11 +46,15 @@ export const profileSchema = z.object({
   heroDiagram: z.array(z.string().min(1)).min(3).max(6),
   stats: z.array(statSchema).min(1),
   social: z.array(socialLinkSchema),
+  availability: availabilitySchema,
+  booking: bookingSchema,
 });
 
 export type Profile = z.infer<typeof profileSchema>;
 export type Stat = z.infer<typeof statSchema>;
 export type SocialLink = z.infer<typeof socialLinkSchema>;
+export type Availability = z.infer<typeof availabilitySchema>;
+export type Booking = z.infer<typeof bookingSchema>;
 
 export const profile: Profile = profileSchema.parse({
   name: "Debi Prasad Mishra",
@@ -48,7 +70,7 @@ export const profile: Profile = profileSchema.parse({
   ],
   location: "Bhubaneswar, Odisha, India",
   email: "debiprasadmishra50@gmail.com",
-  photo: null,
+  photo: "/my-image.webp",
   photoAlt: "Portrait of Debi Prasad Mishra",
   heroDiagram: ["Client", "API Gateway", "Kafka", "Microservices", "Postgres"],
   stats: [
@@ -69,4 +91,14 @@ export const profile: Profile = profileSchema.parse({
       personal: false,
     },
   ],
+  availability: {
+    status: "Open to work",
+    engagements: ["Full-time", "Contract", "Freelance", "Part-time"],
+    workMode: "Remote",
+    region: "Worldwide",
+  },
+  booking: {
+    url: "https://calendar.app.google/4ma1SVX2yaoiwiqN9",
+    label: "Book a call",
+  },
 });
