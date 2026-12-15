@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { profile } from "@/content";
 import { AvailabilityBar } from "@/components/layout/availability-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { SectionRail } from "@/components/layout/section-rail";
 import { SiteHeader } from "@/components/layout/site-header";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { BlueprintGrid } from "@/components/ui/blueprint-grid";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <BlueprintGrid />
         <AvailabilityBar availability={profile.availability} booking={profile.booking} />
         <SiteHeader items={sections} name={profile.name} booking={{ url: profile.booking.url, label: profile.booking.label }} />
+        <SectionRail items={sections} />
         {children}
         <SiteFooter name={profile.name} location={profile.location} booking={profile.booking} />
         <BackToTop />
