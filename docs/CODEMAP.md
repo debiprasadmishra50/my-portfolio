@@ -8,26 +8,26 @@ _Descriptions ending in "(auto)" are guesses: replace them with one real line (i
 
 | App | Path | Stack | Files | Routes | Depends on | Detail |
 |---|---|---|---|---|---|---|
-| my-portfolio | `./` | Next.js | 47 |  | — | below |
+| my-portfolio | `./` | Next.js | 51 |  | — | below |
 
 ## Modules
 
 | App | Module | Path | Responsibility | Depends on | Routes |
 |---|---|---|---|---|---|
 | my-portfolio | app | `src/app/` | root layout (metadata, html shell), the home route, and the error, not-found and global-error boundaries | lib, content, components, features/about, features/contact, features/experience | 1 |
-| my-portfolio | components | `src/components/` | shared site chrome (header, footer) and the UI primitives in `ui/` | lib |  |
+| my-portfolio | components | `src/components/` | shared site chrome (availability bar, header, footer) and the UI primitives in `ui/` | content, lib |  |
 | my-portfolio | content | `src/content/` | single source of all portfolio content; Zod schemas validate it at module load | — |  |
 | my-portfolio | features/about | `src/features/about/` | About section: profile copy and headline metrics | content, components |  |
 | my-portfolio | features/contact | `src/features/contact/` | Contact section: mailto call to action, social links and copy-email | content, components |  |
 | my-portfolio | features/experience | `src/features/experience/` | Experience section: vertical timeline of roles with highlights | content, components, lib |  |
-| my-portfolio | features/home | `src/features/home/` | home-page feature; exposes the Hero section through its index | content, components |  |
+| my-portfolio | features/home | `src/features/home/` | home-page feature: the Hero section (with its availability panel and photo slot), exported through its index | content, components |  |
 | my-portfolio | features/projects | `src/features/projects/` | Projects section: card grid with tags, role, metrics and product links | content, components |  |
-| my-portfolio | features/skills | `src/features/skills/` | Skills section: constellation map plus the accessible grouped list with star ratings | content, lib, components |  |
+| my-portfolio | features/skills | `src/features/skills/` | constellation map plus the accessible grouped list with star ratings | content, lib, components |  |
 | my-portfolio | lib | `src/lib/` | pure helpers: theme preference logic, site URL and sections, constellation layout, date and name formatting | content |  |
 
 # App: my-portfolio — `./` · Next.js
 
-Source root: `src/` · 47 source files · 2 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
+Source root: `src/` · 51 source files · 2 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
 
 ## Pages
 
@@ -53,13 +53,14 @@ Depends on: lib, components, content, features/about, features/contact, features
   - `sitemap.ts` — sitemap.xml listing the home page
 
 ### components — `src/components/`
-Responsibility: shared site chrome (header, footer) and the UI primitives in `ui/`
-Depends on: lib
+Responsibility: shared site chrome (availability bar, header, footer) and the UI primitives in `ui/`
+Depends on: content, lib
 
 - components
+  - `layout/availability-bar.tsx` — site-wide availability strip above the header: status, engagement types, work mode and the booking link
   - `layout/site-footer.tsx` — site footer with the name and location
   - `layout/site-header.tsx` — sticky header: section nav with active-section highlight, theme switch and a mobile disclosure menu
-  - `ui/*` — 11 files: back-to-top, badge, blueprint-grid, button-link, container, copy-email-button, frame, reveal-controller, section, star-rating, theme-toggle — reusable pieces: section frame, technical frame, star rating, theme toggle, reveal and back-to-top controllers, buttons and badges
+  - `ui/*` — shared primitives: buttons and links, section and container wrappers, blueprint grid, frame, badges, engagement chips, status dot, star rating, theme toggle, copy-email button, reveal-on-scroll and back-to-top
 
 ### content — `src/content/`
 Responsibility: single source of all portfolio content; Zod schemas validate it at module load
@@ -101,10 +102,11 @@ Depends on: content, components, lib
   - `index.ts` — public API of the experience feature (exports Experience)
 
 ### features/home — `src/features/home/`
-Responsibility: home-page feature; exposes the Hero section through its index
+Responsibility: home-page feature: the Hero section (with its availability panel and photo slot), exported through its index
 Depends on: components, content
 
 - components
+  - `components/availability-panel.tsx` — hero call-out with the live status dot, work mode, region and engagement chips
   - `components/hero-diagram.tsx` — animated system-diagram motif in the hero (snake layout on phones)
   - `components/hero.tsx` — hero section: name, headline, summary and the contact link
   - `components/photo-slot.tsx` — portrait slot: the image when `profile.photo` is set, otherwise a marked placeholder frame
