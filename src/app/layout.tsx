@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: profile.name,
     locale: "en_US",
   },
-  twitter: { card: "summary", title, description: profile.summary },
+  twitter: { card: "summary_large_image", title, description: profile.summary },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
