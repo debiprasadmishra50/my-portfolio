@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   description: profile.summary,
   alternates: { canonical: "/" },
   icons: { icon: "/icon.svg" },
+  // Google Search Console ownership (HTML tag method); the file method is public/google93e00427f0ff471d.html.
+  verification: { google: "tF_JIe87iIVVQf9HszcXkE2xdO9v1V4b5eOBHmTRpSc" },
   openGraph: {
     type: "profile",
     url: "/",
