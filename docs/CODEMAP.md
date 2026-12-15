@@ -43,7 +43,7 @@ Depends on: lib, components, content, features/about, features/contact, features
 
 - routes
   - `error.tsx` — route-level error boundary with a retry action
-  - `layout.tsx` — root layout: page metadata from the profile content and the html/body shell
+  - `layout.tsx` — root layout: page metadata from the profile content, the html/body shell and the Vercel Web Analytics component
   - `not-found.tsx` — 404 page with a link back to home
   - `page.tsx` — home page composing the home feature
 - components
@@ -60,7 +60,7 @@ Depends on: content, lib
   - `layout/availability-bar.tsx` — site-wide availability strip above the header: status, engagement types, work mode and the booking link
   - `layout/site-footer.tsx` — site footer with the name and location
   - `layout/site-header.tsx` — sticky header: section nav with active-section highlight, theme switch and a mobile disclosure menu
-  - `ui/*` — shared primitives: buttons and links, section and container wrappers, blueprint grid, frame, badges, engagement chips, status dot, star rating, theme toggle, copy-email button, reveal-on-scroll and back-to-top
+  - `ui/*` — 13 files: back-to-top, badge, blueprint-grid, button-link, container, copy-email-button, engagement-badges, frame, reveal-controller, section, star-rating, status-dot, … (auto)
 
 ### content — `src/content/`
 Responsibility: single source of all portfolio content; Zod schemas validate it at module load

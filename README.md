@@ -79,6 +79,10 @@ There is no CV link in the site yet. Put the file in `public/` (for example `pub
 
 - Routes and layout: `src/app/`. Sections: `src/features/<section>/`. Shared UI: `src/components/ui/`.
 
+## Analytics
+
+The root layout renders Vercel Web Analytics (`<Analytics />` from `@vercel/analytics/next`). It reports only on Vercel deployments, where Web Analytics is enabled in the Vercel dashboard. In `bun run dev` it sends nothing.
+
 ## Troubleshooting
 
 If the dev server shows a stale compile error, stop it and run `rm -rf .next`, then start it again.
