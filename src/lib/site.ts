@@ -1,5 +1,8 @@
-/** Public site origin; set NEXT_PUBLIC_SITE_URL at build time once hosting is decided. */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+/** Production origin (Vercel). Canonical, sitemap, robots, Open Graph and JSON-LD URLs all use it. */
+const productionUrl = "https://mishra-dp.vercel.app";
+
+/** Public site origin. NEXT_PUBLIC_SITE_URL overrides it at build time (e.g. a custom domain later). */
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || productionUrl).replace(/\/+$/, "");
 
 /** In-page sections, in page order. Ids are the anchor targets; labels are navigation chrome. */
 export const sections = [
