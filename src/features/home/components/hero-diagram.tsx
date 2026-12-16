@@ -75,7 +75,7 @@ function Diagram({ layout, idPrefix, className }: { layout: Layout; idPrefix: st
             cx={box.x + box.w - 10}
             cy={box.y + 10}
             r="2.5"
-            className="animate-pulse-glow origin-center fill-brand [transform-box:fill-box]"
+            className="animate-pulse-glow origin-center fill-available [transform-box:fill-box]"
             style={{ animationDelay: `${index * 900}ms` }}
           />
           <text
@@ -124,7 +124,7 @@ function Stack({ labels }: { labels: string[] }) {
             </span>
             <span className="min-w-0 flex-1 truncate text-center font-mono text-sm font-medium text-ink">{label}</span>
             <span
-              className="animate-pulse-glow size-1.5 shrink-0 rounded-full bg-brand"
+              className="animate-pulse-glow size-1.5 shrink-0 rounded-full bg-available"
               style={{ animationDelay: `${index * 900}ms` }}
             />
           </div>
