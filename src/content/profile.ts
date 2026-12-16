@@ -70,7 +70,7 @@ export const profile: Profile = profileSchema.parse({
   ],
   location: "Bhubaneswar, Odisha, India",
   email: "debiprasadmishra50@gmail.com",
-  photo: "/my-image.webp",
+  photo: "/profile.webp",
   photoAlt: "Portrait of Debi Prasad Mishra",
   heroDiagram: ["Client", "API Gateway", "Kafka", "Microservices", "Postgres"],
   stats: [
