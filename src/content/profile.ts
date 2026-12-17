@@ -43,7 +43,6 @@ export const profileSchema = z.object({
   email: z.email(),
   photo: z.string().startsWith("/").nullable(),
   photoAlt: z.string().min(1),
-  heroDiagram: z.array(z.string().min(1)).min(3).max(6),
   stats: z.array(statSchema).min(1),
   social: z.array(socialLinkSchema),
   availability: availabilitySchema,
@@ -72,7 +71,6 @@ export const profile: Profile = profileSchema.parse({
   email: "debiprasadmishra50@gmail.com",
   photo: "/profile.webp",
   photoAlt: "Portrait of Debi Prasad Mishra",
-  heroDiagram: ["Client", "API Gateway", "Kafka", "Microservices", "Postgres"],
   stats: [
     { value: "7 + 2", label: "7 projects to production + 2 contributed" },
     { value: "$10M", label: "Series A supported" },
