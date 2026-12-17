@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowRight, CalendarClock, MapPin } from "lucide-react";
-import { featuredProject, profile } from "@/content";
+import { architectures, featuredProject, profile } from "@/content";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Frame } from "@/components/ui/frame";
 import { AvailabilityPanel } from "./availability-panel";
-import { HeroDiagram } from "./hero-diagram";
+import { ArchitecturePanel } from "./architecture-panel";
+import { ArchitectureTabs } from "./architecture-tabs";
 import { PhotoSlot } from "./photo-slot";
 
 const HERO_METRIC_COUNT = 4;
@@ -70,7 +71,14 @@ export function Hero() {
         </div>
 
         <Frame label="Fig. 02 — reference architecture" className="mt-14 px-4 py-6 sm:px-8 sm:py-8 lg:mt-20">
-          <HeroDiagram labels={profile.heroDiagram} />
+          <ArchitectureTabs
+            label="Reference architectures"
+            tabs={architectures.map((architecture) => ({
+              id: architecture.id,
+              label: architecture.label,
+              panel: <ArchitecturePanel architecture={architecture} />,
+            }))}
+          />
         </Frame>
 
         <div className="mt-6">
