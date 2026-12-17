@@ -5,6 +5,8 @@ type ButtonLinkProps = {
   variant: "primary" | "secondary";
   children: ReactNode;
   external?: boolean;
+  /** Ask the browser to download the file (same-origin links only). */
+  download?: boolean;
   className?: string;
 };
 
@@ -16,12 +18,13 @@ const variants = {
   secondary: "border border-line-strong bg-bg/70 text-ink backdrop-blur hover:border-brand hover:text-brand",
 };
 
-/** Link styled as a button (in-page anchors, mailto and external links). Touch target >= 44 px. */
-export function ButtonLink({ href, variant, children, external = false, className = "" }: ButtonLinkProps) {
+/** Link styled as a button (in-page anchors, mailto, file downloads and external links). Touch target >= 44 px. */
+export function ButtonLink({ href, variant, children, external = false, download = false, className = "" }: ButtonLinkProps) {
   return (
     <a
       href={href}
       className={`${base} ${variants[variant]} ${className}`}
+      download={download || undefined}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {children}

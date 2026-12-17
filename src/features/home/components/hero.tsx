@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, CalendarClock, MapPin } from "lucide-react";
+import { ArrowDown, ArrowRight, CalendarClock, Download, MapPin } from "lucide-react";
 import { architectures, featuredProject, profile } from "@/content";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
@@ -52,6 +52,18 @@ export function Hero() {
                 <ArrowRight aria-hidden="true" className="size-4" />
               </ButtonLink>
             </div>
+            {profile.cvs.length > 0 ? (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <span className="eyebrow text-muted">Download CV</span>
+                {profile.cvs.map((cv) => (
+                  <ButtonLink key={cv.href} href={cv.href} variant="secondary" download>
+                    <Download aria-hidden="true" className="size-4" />
+                    {cv.label}
+                    <span className="sr-only">(PDF)</span>
+                  </ButtonLink>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div className="order-1 mx-auto w-full max-w-[12rem] sm:max-w-[15rem] lg:order-2 lg:max-w-sm">

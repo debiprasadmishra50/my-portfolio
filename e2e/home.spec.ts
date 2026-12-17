@@ -240,3 +240,30 @@ test.describe("availability bar", () => {
     });
   });
 });
+
+test.describe("hero CV downloads", () => {
+  test("both CV links download PDFs that are served as application/pdf", async ({ page, request }) => {
+    await page.goto("/");
+    const hero = page.locator("section[aria-labelledby='hero-title']");
+    for (const cv of profile.cvs) {
+      const link = hero.getByRole("link", { name: new RegExp(`^${cv.label}`) });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAccessibleName(/\(PDF\)/);
+      await expect(link).toHaveAttribute("href", cv.href);
+      await expect(link).toHaveAttribute("download", "");
+
+      const response = await request.get(cv.href);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("application/pdf");
+    }
+  });
+
+  test("clicking a CV link starts a download of the PDF", async ({ page }) => {
+    await page.goto("/");
+    const cv = profile.cvs[0];
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("section[aria-labelledby='hero-title']").getByRole("link", { name: new RegExp(`^${cv.label}`) }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe(cv.href.replace(/^\//, ""));
+  });
+});
