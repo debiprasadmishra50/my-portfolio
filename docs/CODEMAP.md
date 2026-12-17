@@ -1,14 +1,14 @@
 # Codemap
 
 <!-- codemap:generated -->
-_Generated 2026-12-15 by `node .claude/skills/codemap-generator/scripts/codemap.mjs`. To find code, query — `node .claude/scripts/map.mjs <words>` (functions, classes, methods, routes, files; ~0.5k tokens) — rather than reading the detail files._
+_Generated 2026-12-17 by `node .claude/skills/codemap-generator/scripts/codemap.mjs`. To find code, query — `node .claude/scripts/map.mjs <words>` (functions, classes, methods, routes, files; ~0.5k tokens) — rather than reading the detail files._
 _Descriptions ending in "(auto)" are guesses: replace them with one real line (it is kept on the next run)._
 
 ## Apps
 
 | App | Path | Stack | Files | Routes | Depends on | Detail |
 |---|---|---|---|---|---|---|
-| my-portfolio | `./` | Next.js | 51 |  | — | below |
+| my-portfolio | `./` | Next.js | 59 |  | — | below |
 
 ## Modules
 
@@ -27,7 +27,7 @@ _Descriptions ending in "(auto)" are guesses: replace them with one real line (i
 
 # App: my-portfolio — `./` · Next.js
 
-Source root: `src/` · 51 source files · 2 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
+Source root: `src/` · 59 source files · 4 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
 
 ## Pages
 
@@ -48,25 +48,29 @@ Depends on: lib, components, content, features/about, features/contact, features
   - `page.tsx` — home page composing the home feature
 - components
   - `global-error.tsx` — last-resort error boundary that renders its own html/body
+  - `opengraph-image.tsx` — exports dynamic, alt, size, contentType +1 (auto)
 - other
   - `robots.ts` — robots.txt for the static export
   - `sitemap.ts` — sitemap.xml listing the home page
 
 ### components — `src/components/`
 Responsibility: shared site chrome (availability bar, header, footer) and the UI primitives in `ui/`
-Depends on: content, lib
+Depends on: lib, content
 
 - components
   - `layout/availability-bar.tsx` — site-wide availability strip above the header: status, engagement types, work mode and the booking link
+  - `layout/scroll-progress.tsx` — exports scrollFraction, ScrollProgress (auto)
+  - `layout/section-rail.tsx` — exports SectionRail (auto)
   - `layout/site-footer.tsx` — site footer with the name and location
   - `layout/site-header.tsx` — sticky header: section nav with active-section highlight, theme switch and a mobile disclosure menu
-  - `ui/*` — shared primitives: buttons and links, section and container wrappers, blueprint grid, frame, badges, engagement chips, status dot, star rating, theme toggle, copy-email button, reveal-on-scroll and back-to-top
+  - `ui/*` — 13 files: back-to-top, badge, blueprint-grid, button-link, container, copy-email-button, engagement-badges, frame, reveal-controller, section, star-rating, status-dot, … (auto)
 
 ### content — `src/content/`
 Responsibility: single source of all portfolio content; Zod schemas validate it at module load
 Depends on: —
 
 - other
+  - `architectures.ts` — Zod schema and validated data for the hero's reference architectures: lanes, edges and the project each tab links to
   - `education.ts` — education entries: Zod schema, type and validated data
   - `experience.ts` — work experience entries: Zod schema, type and validated data
   - `index.ts` — public API of the home feature (exports Hero)
@@ -102,12 +106,14 @@ Depends on: content, components, lib
   - `index.ts` — public API of the experience feature (exports Experience)
 
 ### features/home — `src/features/home/`
-Responsibility: home-page feature: the Hero section (with its availability panel and photo slot), exported through its index
+Responsibility: home-page feature: the Hero section (with its availability panel, photo slot and the tabbed reference architectures), exported through its index
 Depends on: components, content
 
 - components
+  - `components/architecture-panel.tsx` — one tab's content: the lane diagram, its caption and a link to the project section that runs it
+  - `components/architecture-tabs.tsx` — client tab switcher (WAI-ARIA tabs, arrow, Home and End keys); the only client component in the reference architectures
   - `components/availability-panel.tsx` — hero call-out with the live status dot, work mode, region and engagement chips
-  - `components/hero-diagram.tsx` — animated system-diagram motif in the hero (snake layout on phones)
+  - `components/hero-diagram.tsx` — animated lane diagram for one architecture: boxes joined by flowing dashed connectors, with loop-backs and cross-lane links
   - `components/hero.tsx` — hero section: name, headline, summary and the contact link
   - `components/photo-slot.tsx` — portrait slot: the image when `profile.photo` is set, otherwise a marked placeholder frame
 - other
@@ -137,8 +143,11 @@ Depends on: content, lib, components
 Responsibility: pure helpers: theme preference logic, site URL and sections, constellation layout, date and name formatting
 Depends on: content
 
+- hooks
+  - `use-active-section.ts` — exports useActiveSection (auto)
 - utils
   - `constellation.ts` — pure layout of the skills constellation: node, hub and link coordinates from the skill groups
+  - `css-tokens.ts` — Reads `--name: value;` custom properties from one rule block of a stylesheet, e.g. `.dark { … }`. (auto)
   - `dates.ts` — formats YYYY-MM dates and experience periods for display
   - `initials.ts` — derives initials from a full name
   - `site.ts` — public site origin from `NEXT_PUBLIC_SITE_URL`, and the in-page section list
