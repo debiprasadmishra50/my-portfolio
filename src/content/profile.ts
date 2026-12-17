@@ -33,6 +33,13 @@ const bookingSchema = z.object({
   label: z.string().min(1),
 });
 
+const cvSchema = z.object({
+  /** Button text, e.g. "Architecture CV". */
+  label: z.string().min(1),
+  /** Path of the PDF in `public/`. */
+  href: z.string().regex(/^\/[\w.-]+\.pdf$/),
+});
+
 export const profileSchema = z.object({
   name: z.string().min(1),
   headline: z.string().min(1),
@@ -47,9 +54,12 @@ export const profileSchema = z.object({
   social: z.array(socialLinkSchema),
   availability: availabilitySchema,
   booking: bookingSchema,
+  /** Downloadable CVs: PDFs in `public/`, one hero button each. */
+  cvs: z.array(cvSchema),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
+export type Cv = z.infer<typeof cvSchema>;
 export type Stat = z.infer<typeof statSchema>;
 export type SocialLink = z.infer<typeof socialLinkSchema>;
 export type Availability = z.infer<typeof availabilitySchema>;
@@ -99,4 +109,8 @@ export const profile: Profile = profileSchema.parse({
     url: "https://calendar.app.google/4ma1SVX2yaoiwiqN9",
     label: "Book a call",
   },
+  cvs: [
+    { label: "Architecture CV", href: "/debi-prasad-mishra-cv-architecture.pdf" },
+    { label: "AI CV", href: "/debi-prasad-mishra-cv-ai.pdf" },
+  ],
 });
