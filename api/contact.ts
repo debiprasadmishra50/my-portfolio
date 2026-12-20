@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
-import { buildMail } from "../src/lib/contact/mail";
-import { contactSchema } from "../src/lib/contact/schema";
+import { buildMail } from "../src/lib/contact/mail.js";
+import { contactSchema } from "../src/lib/contact/schema.js";
 
 const MAX_BODY_CHARS = 10_000;
 
