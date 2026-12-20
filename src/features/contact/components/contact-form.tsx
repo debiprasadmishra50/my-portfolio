@@ -112,6 +112,9 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+      {/* Read before the first field; each input also carries `required`, so this is not repeated per field. */}
+      <p className="text-sm text-muted sm:col-span-2">All fields are required.</p>
+
       {FIELDS.map((field) => {
         const isMessage = field === "message";
         const label = field[0].toUpperCase() + field.slice(1);
