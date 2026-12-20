@@ -6,6 +6,7 @@ import { EngagementBadges } from "@/components/ui/engagement-badges";
 import { Frame } from "@/components/ui/frame";
 import { Section } from "@/components/ui/section";
 import { StatusDot } from "@/components/ui/status-dot";
+import { ContactForm } from "./contact-form";
 
 const socialIcons: Record<SocialLink["icon"], LucideIcon> = {
   linkedin: Linkedin,
@@ -109,6 +110,16 @@ export function Contact() {
                 );
               })}
             </dl>
+          </div>
+
+          <div className="border-t border-line p-6 sm:p-10">
+            <h3 className="eyebrow text-brand">
+              Send a message
+            </h3>
+            <p className="mt-3 max-w-xl text-muted">Prefer a form? Write here and the message lands straight in my inbox.</p>
+            <div className="mt-6 max-w-3xl">
+              <ContactForm fallbackEmail={profile.email} />
+            </div>
           </div>
         </Frame>
       </div>
