@@ -1,6 +1,6 @@
 # my-portfolio
 
-Personal portfolio website: profile, experience, projects and skills. A fully static site (Next.js 16, App Router),
+Personal portfolio website: profile, experience, projects and skills. A static site (Next.js 16, App Router) with one Vercel Function for the contact form,
 themed blue / purple / white.
 
 ## Prerequisites
@@ -79,6 +79,31 @@ There is no CV link in the site yet. Put the file in `public/` (for example `pub
 ### Pages and layout
 
 - Routes and layout: `src/app/`. Sections: `src/features/<section>/`. Shared UI: `src/components/ui/`.
+
+## Contact form
+
+The Contact section posts to `POST /api/contact`, a Vercel Function (`api/contact.ts`) next to the static export. The site itself stays static. The function checks the JSON body with the Zod schema in `src/lib/contact/` (shared with the form), then sends one plain-text mail through Gmail SMTP (`smtp.gmail.com`, port 465, via nodemailer). The visitor's address goes in `Reply-To`, never in `From`.
+
+Responses: `200 { ok: true }` on success; `400 { error: "invalid" }` for a bad body (no field detail); `405` for any non-POST method (with `Allow: POST`); `500 { error: "server_error" }` when the mail settings are missing; `502 { error: "send_failed" }` when SMTP fails. A filled honeypot field (`website`) gets a `200` and no mail. On any failure the form shows an error with a `mailto:` fallback link.
+
+### Environment variables
+
+Set these in the Vercel project for **both Preview and Production** (Settings → Environment Variables). Never prefix them with `NEXT_PUBLIC_`.
+
+| Name | What it is |
+|---|---|
+| `GMAIL_USER` | The Gmail address that sends the mail (the SMTP login) |
+| `GMAIL_APP_PASSWORD` | A Google App Password for that account (requires 2-Step Verification) |
+| `CONTACT_TO` | The address that receives the messages |
+
+A redeploy is needed after changing any of them. Real values never go in the repo; `.env.example` lists only the names.
+
+### Local development and Vercel notes
+
+- `bun run dev` does not serve `api/`. Locally the form shows its error state and the `mailto:` fallback. To test a real send, use a Vercel preview deployment of the branch (with the variables set for Preview).
+- The project uses the Next.js framework preset with `output: 'export'`. A root `api/` folder deploys under that preset (verified on a preview), so no preset change is needed.
+- `package.json` sets `"type": "module"` and the relative imports in `api/` use explicit `.js` extensions. Vercel's Node ESM loader needs both; keep them when editing `api/`.
+- Rate limiting is a Vercel WAF custom rule, not code: path `/api/contact`, at most 5 requests per 600 seconds per IP. It is configured in the Vercel dashboard, so it is not visible in this repo.
 
 ## Analytics
 
