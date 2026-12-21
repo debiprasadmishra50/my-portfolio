@@ -22,7 +22,7 @@ export function Hero() {
   const { booking } = profile;
 
   return (
-    <section aria-labelledby="hero-title" className="relative pt-8 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
+    <section data-page-intro aria-labelledby="hero-title" className="relative pt-8 pb-16 sm:pt-14 lg:pt-20 lg:pb-24">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
           <div className="order-2 lg:order-1">
