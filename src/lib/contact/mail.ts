@@ -1,19 +1,8 @@
-import type { ContactRequest } from "./schema";
+import { stripLineBreaks, type Mail, type MailEnv } from "../mail-endpoint/mail.js";
+import type { ContactRequest } from "./schema.js";
 
-export type MailEnv = { GMAIL_USER: string; CONTACT_TO: string };
-
-export type Mail = {
-  from: string;
-  to: string;
-  replyTo: string;
-  subject: string;
-  text: string;
-};
-
-/** Removes CR, LF, U+2028 and U+2029 so a value cannot inject mail headers. */
-export function stripLineBreaks(value: string): string {
-  return value.replace(/[\r\n\u2028\u2029]+/g, " ").trim();
-}
+export { stripLineBreaks };
+export type { Mail, MailEnv };
 
 export function buildMail(data: ContactRequest, env: MailEnv): Mail {
   const name = stripLineBreaks(data.name);
