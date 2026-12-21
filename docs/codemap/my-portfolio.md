@@ -1,7 +1,7 @@
 <!-- codemap:generated -->
 # my-portfolio — `./` · Next.js
 
-Source root: `src/` · 91 source files · 10 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
+Source root: `src/` · 107 source files · 10 test files · 0 migrations · config: eslint.config.mjs, next.config.ts, playwright.config.ts, postcss.config.mjs
 
 ## Pages
 
@@ -24,7 +24,7 @@ Depends on: —
 
 ### app — `src/app/`
 Responsibility: root layout (metadata, html shell), the home route, and the error, not-found and global-error boundaries
-Depends on: components, lib, content, features/services, features/quote, features/about, features/contact, features/experience, features/home, features/projects, features/skills
+Depends on: lib, components, content, features/services, features/about, features/contact, features/experience, features/home, features/projects, features/skills, features/quote
 
 - routes
   - `error.tsx` — route-level error boundary with a retry action
@@ -34,6 +34,9 @@ Depends on: components, lib, content, features/services, features/quote, feature
   - `request-quote/page.tsx` — page /request-quote: the quote form with its breadcrumb and JSON-LD
   - `services/[slug]/page.tsx` — one static page per service (`generateStaticParams`, `dynamicParams = false`) with its metadata and JSON-LD
   - `services/page.tsx` — /services hub page: its metadata and the services hub
+- services
+  - `services/[slug]/opengraph-image.tsx` — build-time 1200x630 Open Graph image for one service, drawn from its content
+  - `services/opengraph-image.tsx` — build-time Open Graph image for the /services hub
 - components
   - `global-error.tsx` — last-resort error boundary that renders its own html/body
   - `opengraph-image.tsx` — site Open Graph image, rendered once at build time from the profile content
@@ -51,7 +54,7 @@ Depends on: lib, content
   - `layout/section-rail.tsx` — side rail of section links that marks the active section; appears after the home hero
   - `layout/site-footer.tsx` — site footer with the name and location
   - `layout/site-header.tsx` — sticky header: section nav with active-section highlight, theme switch and a mobile disclosure menu
-  - `ui/*` — shared UI primitives (buttons and links, frame and section wrappers, badge, JSON-LD script, reveal control, back-to-top) plus the combobox and select used by the quote form
+  - `ui/*` — 17 files: back-to-top, badge, blueprint-grid, button-link, combobox, container, copy-email-button, engagement-badges, frame, json-ld, reveal-controller, section, … (shared primitives; `combobox.tsx` is the in-house WAI-ARIA combobox behind the quote form's service picker)
 
 ### content — `src/content/`
 Responsibility: single source of all portfolio content; Zod schemas validate it at module load
@@ -133,16 +136,30 @@ Responsibility: the Services section: the /services hub, one page per service, t
 Depends on: content, components, lib
 
 - services
+  - `components/author-note.tsx` — who writes and delivers the service, with links to the about and projects sections
   - `components/category-group.tsx` — one category on the hub: heading, blurb, optional audience note and a grid of service cards
+  - `components/category-motif.tsx` — decorative line drawing for a category heading, one per category id
+  - `components/glossary.tsx` — the service's jargon terms as a definition list; renders nothing when there are none
+  - `components/goal-picker.tsx` — "What do you need?" goals on the hub, each linking to the services that meet it (plain links, no JS)
+  - `components/how-it-works.tsx` — the ordered "How it works" steps as a flow; static class names per step count
+  - `components/hub-hero-art.tsx` — hub hero illustration placing each category on a ring
+  - `components/outcomes-grid.tsx` — the service's outcomes as icon cards with plain-language results
   - `components/page-intro.tsx` — top of a services page: mono eyebrow, the page's single h1 and an optional lead slot
+  - `components/plain-english.tsx` — the "In plain English" box with the service icon as a watermark
+  - `components/proof-strip.tsx` — track-record figures taken from the profile stats, as a definition list
   - `components/quote-cta.tsx` — closing call to action: request a quote (service preselected when given) or book a call
+  - `components/related-work.tsx` — links to related services and to the projects where the work was done
   - `components/service-card.tsx` — hub card linking to a service page; the whole card is the click target
   - `components/service-detail.tsx` — one service page: overview, tiers, deliverables, timeline, FAQ, related work and the quote CTA
   - `components/service-faq.tsx` — FAQ as native disclosures (`details`/`summary`) for keyboard and screen-reader support
+  - `components/service-icon.tsx` — renders an allow-listed content icon by name, decorative beside its text
   - `components/services-hub.tsx` — the /services hub: every category with its services, Career & training set apart, quote CTAs
+  - `components/timeline-strip.tsx` — the service's phases as a track of stages (vertical on small screens)
+  - `icons.ts` — maps each allow-listed icon name to its lucide component (exhaustive by type)
   - `index.ts` — public API of the services feature (exports ServicesHub, ServiceDetail)
   - `price.ts` — tier price text in USD ("From $X", "$X - $Y", or "Quote on request") and the `/request-quote?service=` link
   - `sections.ts` — the sections each service page renders, in page order; a conditional section is shown only for services where it holds
+  - `og/service-card-image.tsx` — the shared 1200x630 card layout used by the services Open Graph images
 
 ### features/skills — `src/features/skills/`
 Responsibility: constellation map plus the accessible grouped list with star ratings

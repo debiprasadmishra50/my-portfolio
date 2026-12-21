@@ -47,6 +47,13 @@ no query string. The form uses the in-house `Combobox` (`src/components/ui`) and
 send); everything reachable from `api/` uses relative `.js` imports. Same env vars; `service` is validated server-side against
 the content slugs.
 
+Plain-language layer (built; see the work item's design.md): each service also carries `seoTitle` (<= 60 chars), a jargon-free
+`plain` line, an allow-listed `icon` name (mapped to lucide components in `src/features/services/icons.ts`, never in content),
+`steps`, `outcomes`, `phases` and an optional `glossary`; the catalogue adds hub `goals`, `workProcess` and `hubFaqs`. Diagrams are
+server-rendered ordered lists and token-coloured inline SVG (no images, no client JS). Each service and the hub get a
+build-time Open Graph image (`opengraph-image.tsx`, `force-static`); JSON-LD adds a `ProfessionalService` linked to the `Person`
+by `@id`, with `sameAs` from profile content.
+
 ## Blueprint look
 Grid background utility, technical frames with corner ticks, mono annotations, glowing nodes. Motion is CSS-only,
 transform/opacity only, and disabled under `prefers-reduced-motion`.

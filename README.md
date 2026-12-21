@@ -52,10 +52,14 @@ bun run dev        # http://localhost:3000
 
 ### Services
 
-Services live in `src/content/services.ts`: a `categories` list (the six hub groups) and a `services` list. Each service has a `slug`, a `category` id, a `title` (70 characters at most), a `summary` (160 at most), `description`, `audience`, `deliverables`, `tiers`, `timeline`, optional `faqs`, `relatedServices` and `relatedProjects`, and optional `keywords` (extra search terms for the quote form's picker). The Zod schemas run at module load, so a wrong value fails with the field name.
+Services live in `src/content/services.ts`: a `categories` list (the six hub groups), a `services` list, and the hub's `goals`, `workProcess` and `hubFaqs`. Each service has a `slug`, a `category` id, a `title` (70 characters at most), a `seoTitle` (60 at most, for `<title>` and `og:title`), a `summary` (160 at most), an `icon`, a `plain` line (20 to 220 characters, for visitors with no technical background), `description`, `audience`, `deliverables`, `tiers`, `timeline`, `steps` (3 to 5), `outcomes` (2 to 4), `phases` (2 to 5), optional `glossary` (up to 6), optional `faqs`, `relatedServices` and `relatedProjects`, and optional `keywords` (extra search terms for the quote form's picker). The Zod schemas run at module load, so a wrong value fails with the field name.
 
-- **Add a service:** append an object to `services` with a unique `slug` and a unique `title`. `category` must be one of the category ids. Give it at least one `relatedServices` slug (another service, not itself) or `relatedProjects` slug (from `projects.ts`). A rebuild produces `/services/<slug>` and adds it to the sitemap; no other file changes.
-- **Edit a category:** change its `title`, `navLabel` (about 16 characters, for the section rail) or `blurb`. `audienceNote` is optional and shows under the group heading.
+- **Add a service:** append an object to `services` with a unique `slug`, `title` and `seoTitle`. `category` must be one of the category ids. `icon` must be a name from the `iconNames` allow-list in `services.ts`; each name maps to a lucide component in `src/features/services/icons.ts`, so a new icon needs both edits (the typecheck fails otherwise). Give it at least one `relatedServices` slug (another service, not itself) or `relatedProjects` slug (from `projects.ts`). A rebuild produces `/services/<slug>`, adds it to the sitemap and builds its OG image; no other file changes.
+- **Remove a service:** delete its object. Remove any `relatedServices` or `goals` entry that names its slug too, or the build fails.
+- **Edit a category:** change its `title`, `navLabel` (about 16 characters, for the section rail), `icon`, `plain` line or `blurb`. `audienceNote` is optional and shows under the group heading.
+- **Hub goals and process:** `goals` (4 to 8) are the "What do you need?" entries: each has an `id`, `label`, `text`, an `icon` and 1 to 4 `services` slugs. The build fails if a goal names an unknown slug. `workProcess` (3 to 5 steps) and `hubFaqs` (3 to 8 entries) fill the hub's process and FAQ blocks.
+- **Plain-English layer:** a service page's "In plain English" box, "How it works" list, outcomes (with their icons), timeline and glossary come from `plain`, `steps`, `outcomes`, `phases` and `glossary`. Write them as real text; no component changes are needed.
+- **OG images:** the hub and each service get a build-time Open Graph image (`src/app/services/opengraph-image.tsx` and `src/app/services/[slug]/opengraph-image.tsx`, drawn by `src/features/services/og/`). `vercel.json` sets their `Content-Type`. Nothing to edit per service.
 - **Prices:** launch data has no prices, so every tier shows "Quote on request" and no price goes into the JSON-LD. To price a tier, add `price` to it. Prices are USD whole dollars:
 
   ```ts
@@ -63,7 +67,8 @@ Services live in `src/content/services.ts`: a `categories` list (the six hub gro
   ```
 
   `max` is optional: without it the tier shows "From $1500". `note` is optional text shown with the price. `max` must not be lower than `min`, and both are positive whole numbers. Other currencies are not supported yet.
-- **FAQs:** each entry has `q` and `a`. A service with FAQs also gets a `FAQPage` JSON-LD block.
+- **FAQs:** each entry has `q` and `a`. A service with FAQs also gets a `FAQPage` JSON-LD block (the hub uses `hubFaqs`).
+- **Structured data:** each service page emits `Service` (one `Offer` per tier, `priceCurrency: "USD"` only for tiers with a `price`), `BreadcrumbList` and `FAQPage`. A `ProfessionalService` (the practice, run by the `Person`) carries `sameAs` from the personal social links in `profile.ts`.
 - The hub, the service pages, their metadata, the sitemap and the JSON-LD all come from this file (helpers in `src/lib/seo/services.ts`). Do not hard-code service text in components.
 
 Routes: `/services` (hub), `/services/<slug>` (one static page per service) and `/request-quote` (the quote form). The quote form lives only on `/request-quote`; service pages link to it with `?service=<slug>`, which preselects that service on the client. Canonical and JSON-LD URLs use `NEXT_PUBLIC_SITE_URL` (see `src/lib/site.ts`).
@@ -134,6 +139,14 @@ Both `/api/contact` and `/api/quote` read these same three names; the quote form
 ## Analytics
 
 The root layout renders Vercel Web Analytics (`<Analytics />` from `@vercel/analytics/next`). It reports only on Vercel deployments, where Web Analytics is enabled in the Vercel dashboard. In `bun run dev` it sends nothing.
+
+## After deploy (human)
+
+Steps that need the live site or a dashboard, so the code cannot do them:
+
+1. **Search Console:** add the site (the `NEXT_PUBLIC_SITE_URL` origin) and submit `/sitemap.xml`.
+2. **`sameAs` links:** check each entry in `profile.social` (`src/content/profile.ts`). Only `personal: true` links appear in the `Person` and `ProfessionalService` JSON-LD, so set the flag on your own public profiles only.
+3. **Vercel firewall:** add a custom rule for `POST /api/quote` matching the one for `/api/contact` (at most 5 requests per 600 seconds per IP). Until it exists, the quote endpoint has no rate limit.
 
 ## Troubleshooting
 
