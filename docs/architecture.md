@@ -37,6 +37,16 @@ Rate limiting is a Vercel WAF rule. `bun run dev` does not serve `api/`; on any 
 Whether the root `api/` folder deploys beside `output: 'export'` (outcome A1, A2 preset Other, or B) is decided by a preview
 test; see `.claude/work/20261221-0122-contact-form/design.md`.
 
+## Services and quote
+Services are data in `src/content/services.ts` (Zod, validated at load). Static routes: `/services` (hub by category),
+`/services/[slug]` (`generateStaticParams`, `dynamicParams = false`), `/request-quote`. Metadata, JSON-LD (Service,
+BreadcrumbList, FAQPage when FAQs exist; price only when a tier has one, USD) and sitemap entries come from pure helpers in
+`src/lib/seo/`. `/request-quote?service=<slug>` is preselected client-side (`useSearchParams` in Suspense); the canonical has
+no query string. The form uses the in-house `Combobox` (`src/components/ui`) and posts to `api/quote.ts`, a sibling of
+`api/contact.ts`. Both call the shared `src/lib/mail-endpoint/handle.ts` (method, JSON, size cap, honeypot, validation, Gmail
+send); everything reachable from `api/` uses relative `.js` imports. Same env vars; `service` is validated server-side against
+the content slugs.
+
 ## Blueprint look
 Grid background utility, technical frames with corner ticks, mono annotations, glowing nodes. Motion is CSS-only,
 transform/opacity only, and disabled under `prefers-reduced-motion`.

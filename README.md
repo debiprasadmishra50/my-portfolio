@@ -1,6 +1,6 @@
 # my-portfolio
 
-Personal portfolio website: profile, experience, projects and skills. A static site (Next.js 16, App Router) with one Vercel Function for the contact form,
+Personal portfolio website: profile, experience, projects and skills. A static site (Next.js 16, App Router) with two Vercel Functions, one for the contact form and one for the quote form,
 themed blue / purple / white.
 
 ## Prerequisites
@@ -45,10 +45,28 @@ bun run dev        # http://localhost:3000
 ### Content
 
 - All text lives in `src/content/`, not in components. Each file exports a Zod schema and the validated data; the schemas run at module load, so an invalid value throws with the field name.
-- Import content through `@/content`. Files: `profile.ts` (name, summary, about, stats, social links), `experience.ts`, `education.ts`, `projects.ts`, `skills.ts`, `architectures.ts`.
+- Import content through `@/content`. Files: `profile.ts` (name, summary, about, stats, social links), `experience.ts`, `education.ts`, `projects.ts`, `skills.ts`, `architectures.ts`, `services.ts` (see Services below).
 - **Reference architectures** (`architectures.ts`): one entry per hero tab (Distributed, Agentic AI, RAG, Web3). `lanes` hold node labels (2 to 6 per lane, up to 3 lanes), `edges` join nodes by `[lane, node]` index, and `projectSlug` names the project in `projects.ts` that the tab's caption links to.
 - **Skill ratings** (`skills.ts`): `rating` is 1 to 5 in 0.5 steps (`1, 1.5, â€¦ 5`). Each value shows as stars and a level label from `ratingLevels`: 5 Expert, 4.5 Advanced, 4 Experienced, 3.5 Proficient, 3 Skillful, 2.5 Competent, 2 Beginner, 1.5 Familiar, 1 Novice. The rating also sets the node size and glow on the skills map.
 - **Social links** (`profile.ts`, `social`): `personal` defaults to `true`. Set it to `false` for a page that is not you (for example a company page). Only `personal: true` links go into the Person JSON-LD `sameAs`.
+
+### Services
+
+Services live in `src/content/services.ts`: a `categories` list (the six hub groups) and a `services` list. Each service has a `slug`, a `category` id, a `title` (70 characters at most), a `summary` (160 at most), `description`, `audience`, `deliverables`, `tiers`, `timeline`, optional `faqs`, `relatedServices` and `relatedProjects`, and optional `keywords` (extra search terms for the quote form's picker). The Zod schemas run at module load, so a wrong value fails with the field name.
+
+- **Add a service:** append an object to `services` with a unique `slug` and a unique `title`. `category` must be one of the category ids. Give it at least one `relatedServices` slug (another service, not itself) or `relatedProjects` slug (from `projects.ts`). A rebuild produces `/services/<slug>` and adds it to the sitemap; no other file changes.
+- **Edit a category:** change its `title`, `navLabel` (about 16 characters, for the section rail) or `blurb`. `audienceNote` is optional and shows under the group heading.
+- **Prices:** launch data has no prices, so every tier shows "Quote on request" and no price goes into the JSON-LD. To price a tier, add `price` to it. Prices are USD whole dollars:
+
+  ```ts
+  { name: "Architecture review", summary: "...", price: { min: 1500, max: 3000, note: "fixed scope" } }
+  ```
+
+  `max` is optional: without it the tier shows "From $1500". `note` is optional text shown with the price. `max` must not be lower than `min`, and both are positive whole numbers. Other currencies are not supported yet.
+- **FAQs:** each entry has `q` and `a`. A service with FAQs also gets a `FAQPage` JSON-LD block.
+- The hub, the service pages, their metadata, the sitemap and the JSON-LD all come from this file (helpers in `src/lib/seo/services.ts`). Do not hard-code service text in components.
+
+Routes: `/services` (hub), `/services/<slug>` (one static page per service) and `/request-quote` (the quote form). The quote form lives only on `/request-quote`; service pages link to it with `?service=<slug>`, which preselects that service on the client. Canonical and JSON-LD URLs use `NEXT_PUBLIC_SITE_URL` (see `src/lib/site.ts`).
 
 ### Availability and booking
 
@@ -84,6 +102,14 @@ There is no CV link in the site yet. Put the file in `public/` (for example `pub
 
 The Contact section posts to `POST /api/contact`, a Vercel Function (`api/contact.ts`) next to the static export. The site itself stays static. The function checks the JSON body with the Zod schema in `src/lib/contact/` (shared with the form), then sends one plain-text mail through Gmail SMTP (`smtp.gmail.com`, port 465, via nodemailer). The visitor's address goes in `Reply-To`, never in `From`.
 
+## Quote form
+
+The Request a quote form (`/request-quote`) posts to `POST /api/quote` (`api/quote.ts`). It collects name, email, a service (picked from a searchable list that offers only the services in `services.ts`), budget, timeline and message. The service title in the mail comes from the slug on the server, never from the visitor's text. The function sends one mail to `CONTACT_TO` with the service, budget, timeline and message, and `Reply-To` set to the client.
+
+Both functions share one handler, `src/lib/mail-endpoint/handle.ts`, so the transport rules (method, content type, size cap, JSON, honeypot `website`, validation, env check, SMTP and status codes) are identical. `/api/quote` returns the same status codes and bodies as `/api/contact`, listed above. The quote schema is in `src/lib/quote/schema.ts` and the mail builder in `src/lib/quote/mail.ts`. The budget and timeline choices are the `budgetOptions` and `timelineOptions` lists in the schema.
+
+The client in `src/lib/api/generated.ts` has no contract file behind it any more, so edit it by hand when a request shape changes.
+
 Responses: `200 { ok: true }` on success; `400 { error: "invalid" }` for a bad body (no field detail); `405` for any non-POST method (with `Allow: POST`); `500 { error: "server_error" }` when the mail settings are missing; `502 { error: "send_failed" }` when SMTP fails. A filled honeypot field (`website`) gets a `200` and no mail. On any failure the form shows an error with a `mailto:` fallback link.
 
 ### Environment variables
@@ -96,14 +122,14 @@ Set these in the Vercel project for **both Preview and Production** (Settings â†
 | `GMAIL_APP_PASSWORD` | A Google App Password for that account (requires 2-Step Verification) |
 | `CONTACT_TO` | The address that receives the messages |
 
-A redeploy is needed after changing any of them. Real values never go in the repo; `.env.example` lists only the names.
+Both `/api/contact` and `/api/quote` read these same three names; the quote form adds no new variables. A redeploy is needed after changing any of them. Real values never go in the repo; `.env.example` lists only the names.
 
 ### Local development and Vercel notes
 
 - `bun run dev` does not serve `api/`. Locally the form shows its error state and the `mailto:` fallback. To test a real send, use a Vercel preview deployment of the branch (with the variables set for Preview).
 - The project uses the Next.js framework preset with `output: 'export'`. A root `api/` folder deploys under that preset (verified on a preview), so no preset change is needed.
-- `package.json` sets `"type": "module"` and the relative imports in `api/` use explicit `.js` extensions. Vercel's Node ESM loader needs both; keep them when editing `api/`.
-- Rate limiting is a Vercel WAF custom rule, not code: path `/api/contact`, at most 5 requests per 600 seconds per IP. It is configured in the Vercel dashboard, so it is not visible in this repo.
+- `package.json` sets `"type": "module"` and the relative imports in `api/` use explicit `.js` extensions. Vercel's Node ESM loader needs both; keep them when editing `api/`. `api/quote.ts` also bundles `src/content/services.ts` and `src/lib/quote/schema.ts`, so those two files may import only `zod` and relative `.js` modules.
+- Rate limiting is a Vercel firewall custom rule, not code: `POST /api/contact`, at most 5 requests per 600 seconds per IP. It is set in the Vercel dashboard, so it is not visible in this repo. The same rule is still needed for `POST /api/quote` (a dashboard step, not yet in place).
 
 ## Analytics
 
