@@ -14,3 +14,13 @@ export const sections = [
 ] as const;
 
 export type SectionId = (typeof sections)[number]["id"];
+
+/** Route pages linked from the header and footer next to the section anchors. */
+export const pageLinks = [{ href: "/services", label: "Services" }] as const;
+
+export type PageLink = (typeof pageLinks)[number];
+
+/** Link to an in-page section: a plain hash on the home page, `/#id` from any other page. */
+export function sectionHref(id: string, pathname: string): string {
+  return pathname === "/" ? `#${id}` : `/#${id}`;
+}

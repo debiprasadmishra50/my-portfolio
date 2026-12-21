@@ -1,11 +1,12 @@
 import { profile } from "@/content";
+import { SectionRail } from "@/components/layout/section-rail";
 import { About } from "@/features/about";
 import { Contact } from "@/features/contact";
 import { Experience } from "@/features/experience";
-import { Hero } from "@/features/home";
+import { Hero, WorkWithMe } from "@/features/home";
 import { Projects } from "@/features/projects";
 import { Skills } from "@/features/skills";
-import { siteUrl } from "@/lib/site";
+import { sections, siteUrl } from "@/lib/site";
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -21,7 +22,10 @@ const personJsonLd = {
 
 export default function HomePage() {
   return (
-    <main id="main" tabIndex={-1} className="outline-none">
+    <>
+      {/* Hidden while the hero is on screen. */}
+      <SectionRail items={sections} afterSelector="#about" />
+      <main id="main" tabIndex={-1} className="outline-none">
       <script
         type="application/ld+json"
         // react-ok: RX-02 JSON-LD from typed content via JSON.stringify; "<" escaped so it cannot close the tag
@@ -32,7 +36,9 @@ export default function HomePage() {
       <Experience />
       <Projects />
       <Skills />
+      <WorkWithMe />
       <Contact />
-    </main>
+      </main>
+    </>
   );
 }
