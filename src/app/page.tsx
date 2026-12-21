@@ -6,18 +6,21 @@ import { Experience } from "@/features/experience";
 import { Hero, WorkWithMe } from "@/features/home";
 import { Projects } from "@/features/projects";
 import { Skills } from "@/features/skills";
+import { personalProfileUrls, personId } from "@/lib/seo/services";
 import { sections, siteUrl } from "@/lib/site";
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": personId,
   name: profile.name,
   jobTitle: profile.headline,
   description: profile.summary,
   url: siteUrl,
   email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressLocality: profile.location },
-  sameAs: profile.social.filter((link) => link.personal).map((link) => link.url),
+  image: profile.photo ? `${siteUrl}${profile.photo}` : undefined,
+  sameAs: personalProfileUrls(),
 };
 
 export default function HomePage() {
