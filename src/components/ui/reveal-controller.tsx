@@ -1,9 +1,15 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-/** Marks every [data-reveal] element as revealed once it scrolls into view. Renders nothing. */
+/**
+ * Marks every [data-reveal] element as revealed once it scrolls into view. Renders nothing. Re-scans after each
+ * client-side navigation (it lives in the root layout), so pages reached through <Link> reveal too.
+ */
 export function RevealController() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     const reveal = (element: Element) => element.setAttribute("data-revealed", "");
@@ -25,7 +31,7 @@ export function RevealController() {
     );
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return null;
 }

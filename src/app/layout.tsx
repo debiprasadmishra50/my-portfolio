@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 import { profile } from "@/content";
 import { AvailabilityBar } from "@/components/layout/availability-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SectionRail } from "@/components/layout/section-rail";
 import { SiteHeader } from "@/components/layout/site-header";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { BlueprintGrid } from "@/components/ui/blueprint-grid";
 import { RevealController } from "@/components/ui/reveal-controller";
-import { sections, siteUrl } from "@/lib/site";
+import { SiteLink } from "@/components/ui/site-link";
+import { pageLinks, sections, siteUrl } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -43,24 +43,33 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: the theme script and browser extensions change <html>/<body> attributes
     // before hydration. It only applies one level deep, so real mismatches inside the page still warn.
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    // data-scroll-behavior: Next turns the CSS smooth scroll off for route changes and keeps it for hash jumps.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <head>
+        {/* The site has its own light/dark theme; this documented Dark Reader opt-out stops it rewriting
+            SVG attributes before hydration (a hydration mismatch). */}
+        <meta name="darkreader-lock" />
         {/* react-ok: RX-02 constant script from src/lib/theme.ts, no user input; sets the theme before first paint */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body id="top" className="min-h-screen antialiased" suppressHydrationWarning>
-        <a
+        {/* replace: a skip link moves focus; it should not add a Back step. */}
+        <SiteLink
           href="#main"
+          replace
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:font-semibold focus:text-on-brand"
         >
           Skip to content
-        </a>
+        </SiteLink>
         <BlueprintGrid />
         <AvailabilityBar availability={profile.availability} booking={profile.booking} />
-        <SiteHeader items={sections} name={profile.name} booking={{ url: profile.booking.url, label: profile.booking.label }} />
-        <SectionRail items={sections} />
+        <SiteHeader
+          items={sections}
+          pages={pageLinks}
+          name={profile.name}
+          booking={{ url: profile.booking.url, label: profile.booking.label }} />
         {children}
-        <SiteFooter name={profile.name} location={profile.location} booking={profile.booking} />
+        <SiteFooter name={profile.name} location={profile.location} booking={profile.booking} pages={pageLinks} />
         <BackToTop />
         <RevealController />
         {/* Vercel Web Analytics: reports only on Vercel deployments; sends nothing in development. */}

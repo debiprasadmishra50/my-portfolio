@@ -1,26 +1,37 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SiteLink } from "./site-link";
+
+/**
+ * The element the button waits to scroll past, first match wins: the page's intro marked `data-page-intro` (home hero,
+ * services hub and service pages, quote page), so it appears as the first section after it comes into view; else the
+ * first rendered block in `<main>`, so any new route gets the button too.
+ */
+const DEFAULT_AFTER = ["#main [data-page-intro]", "#main > :not(script)"];
 
 type BackToTopProps = {
-  /** Shown once this element has scrolled out above the viewport. */
-  afterSelector?: string;
+  /** Shown once the first of these that exists has scrolled out above the viewport. */
+  afterSelectors?: readonly string[];
   /** Hidden while this element is on screen (it carries its own back-to-top link). */
   hideWhileSelector?: string;
 };
 
 /**
- * Floating back-to-top link. Plain `#top` anchor, so it scrolls like the footer link:
+ * Floating back-to-top link. `#top` site link, so it scrolls like the footer link:
  * smooth via CSS, instant under prefers-reduced-motion. When hidden it is `inert`
  * (out of the tab order and the accessibility tree), not just transparent.
  */
-export function BackToTop({ afterSelector = "#about", hideWhileSelector = "body > footer" }: BackToTopProps) {
+export function BackToTop({ afterSelectors = DEFAULT_AFTER, hideWhileSelector = "body > footer" }: BackToTopProps) {
+  // Rendered once in the root layout, so it outlives client navigations: re-pick the element on every route.
+  const pathname = usePathname();
   const [passed, setPassed] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
 
   useEffect(() => {
-    const after = document.querySelector(afterSelector);
+    const after = afterSelectors.map((selector) => document.querySelector(selector)).find((element) => element !== null);
     const footer = document.querySelector(hideWhileSelector);
     if (!after || !("IntersectionObserver" in window)) return;
 
@@ -36,12 +47,12 @@ export function BackToTop({ afterSelector = "#about", hideWhileSelector = "body 
       passedObserver.disconnect();
       footerObserver.disconnect();
     };
-  }, [afterSelector, hideWhileSelector]);
+  }, [afterSelectors, hideWhileSelector, pathname]);
 
   const visible = passed && !footerInView;
 
   return (
-    <a
+    <SiteLink
       href="#top"
       aria-label="Back to top"
       inert={!visible}
@@ -50,6 +61,6 @@ export function BackToTop({ afterSelector = "#about", hideWhileSelector = "body 
       }`}
     >
       <ArrowUp aria-hidden="true" className="size-5" />
-    </a>
+    </SiteLink>
   );
 }

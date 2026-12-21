@@ -1,21 +1,31 @@
 "use client";
 
 import { CalendarClock, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { SiteLink } from "@/components/ui/site-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { initials } from "@/lib/initials";
+import { sectionHref, type PageLink } from "@/lib/site";
 import { useActiveSection } from "@/lib/use-active-section";
 import { ScrollProgress } from "./scroll-progress";
 
 type NavItem = { id: string; label: string };
 type BookingLink = { url: string; label: string };
 
-type SiteHeaderProps = { items: readonly NavItem[]; name: string; booking: BookingLink };
+type SiteHeaderProps = { items: readonly NavItem[]; pages: readonly PageLink[]; name: string; booking: BookingLink };
 
-/** Sticky header: section nav with active-section highlight, booking link, theme switch and a mobile disclosure menu. */
-export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
+const noSections: readonly NavItem[] = [];
+
+/**
+ * Sticky header: section anchors (active-section highlight on the home page, `/#id` links elsewhere), route links
+ * such as Services, booking link, theme switch and a mobile disclosure menu.
+ */
+export function SiteHeader({ items, pages, name, booking }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
-  const active = useActiveSection(items);
+  const pathname = usePathname();
+  const active = useActiveSection(pathname === "/" ? items : noSections);
+  const pageActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -34,15 +44,17 @@ export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
     };
   }, [open]);
 
-  const linkClass = (id: string) =>
+  const linkClass = (current: boolean) =>
     `relative inline-flex min-h-11 items-center px-3 text-sm font-medium transition-colors duration-150 ${
-      active === id ? "text-brand" : "text-muted hover:text-ink"
+      current ? "text-brand" : "text-muted hover:text-ink"
     }`;
+  const mobileLinkClass = (current: boolean) =>
+    `flex min-h-12 items-center gap-4 border-b border-line text-base font-medium last:border-b-0 ${current ? "text-brand" : "text-ink"}`;
 
   return (
     <header className="bg-header sticky top-0 z-40 border-b border-line backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <a href="#top" className="group inline-flex min-h-11 items-center gap-3">
+        <SiteLink href={pathname === "/" ? "#top" : "/"} className="group inline-flex min-h-11 items-center gap-3">
           <span
             aria-hidden="true"
             className="bg-brand-gradient grid size-9 place-items-center rounded-md font-mono text-xs font-bold tracking-wider text-on-brand shadow-[0_0_24px_-4px_var(--color-glow-brand)]"
@@ -50,21 +62,32 @@ export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
             {initials(name)}
           </span>
           <span className="sr-only font-display text-sm font-semibold text-ink sm:not-sr-only">{name}</span>
-        </a>
+        </SiteLink>
 
         <nav aria-label="Sections" className="hidden lg:block">
           <ul className="flex items-center">
             {items.map((item) => (
               <li key={item.id}>
-                <a href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined} className={linkClass(item.id)}>
+                <SiteLink
+                  href={sectionHref(item.id, pathname)}
+                  aria-current={active === item.id ? "true" : undefined}
+                  className={linkClass(active === item.id)}
+                >
                   {item.label}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute inset-x-3 bottom-2 h-px bg-brand-gradient transition-opacity duration-200 ${
-                      active === item.id ? "opacity-100" : "opacity-0"
-                    }`}
-                  />
-                </a>
+                  <ActiveBar active={active === item.id} />
+                </SiteLink>
+              </li>
+            ))}
+            {pages.map((page) => (
+              <li key={page.href}>
+                <SiteLink
+                  href={page.href}
+                  aria-current={pageActive(page.href) ? "page" : undefined}
+                  className={linkClass(pageActive(page.href))}
+                >
+                  {page.label}
+                  <ActiveBar active={pageActive(page.href)} />
+                </SiteLink>
               </li>
             ))}
           </ul>
@@ -104,19 +127,28 @@ export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
           <ul className="flex flex-col">
             {items.map((item, index) => (
               <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
+                <SiteLink
+                  href={sectionHref(item.id, pathname)}
                   onClick={() => setOpen(false)}
                   aria-current={active === item.id ? "true" : undefined}
-                  className={`flex min-h-12 items-center gap-4 border-b border-line text-base font-medium last:border-b-0 ${
-                    active === item.id ? "text-brand" : "text-ink"
-                  }`}
+                  className={mobileLinkClass(active === item.id)}
                 >
-                  <span aria-hidden="true" className="font-mono text-xs text-muted">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
+                  <MenuIndex index={index} />
                   {item.label}
-                </a>
+                </SiteLink>
+              </li>
+            ))}
+            {pages.map((page, index) => (
+              <li key={page.href}>
+                <SiteLink
+                  href={page.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={pageActive(page.href) ? "page" : undefined}
+                  className={mobileLinkClass(pageActive(page.href))}
+                >
+                  <MenuIndex index={items.length + index} />
+                  {page.label}
+                </SiteLink>
               </li>
             ))}
           </ul>
@@ -130,5 +162,24 @@ export function SiteHeader({ items, name, booking }: SiteHeaderProps) {
       </div>
       <ScrollProgress />
     </header>
+  );
+}
+
+function ActiveBar({ active }: { active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute inset-x-3 bottom-2 h-px bg-brand-gradient transition-opacity duration-200 ${
+        active ? "opacity-100" : "opacity-0"
+      }`}
+    />
+  );
+}
+
+function MenuIndex({ index }: { index: number }) {
+  return (
+    <span aria-hidden="true" className="font-mono text-xs text-muted">
+      {String(index + 1).padStart(2, "0")}
+    </span>
   );
 }

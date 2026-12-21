@@ -37,6 +37,23 @@ Rate limiting is a Vercel WAF rule. `bun run dev` does not serve `api/`; on any 
 Whether the root `api/` folder deploys beside `output: 'export'` (outcome A1, A2 preset Other, or B) is decided by a preview
 test; see `.claude/work/20261221-0122-contact-form/design.md`.
 
+## Services and quote
+Services are data in `src/content/services.ts` (Zod, validated at load). Static routes: `/services` (hub by category),
+`/services/[slug]` (`generateStaticParams`, `dynamicParams = false`), `/request-quote`. Metadata, JSON-LD (Service,
+BreadcrumbList, FAQPage when FAQs exist; price only when a tier has one, USD) and sitemap entries come from pure helpers in
+`src/lib/seo/`. `/request-quote?service=<slug>` is preselected client-side (`useSearchParams` in Suspense); the canonical has
+no query string. The form uses the in-house `Combobox` (`src/components/ui`) and posts to `api/quote.ts`, a sibling of
+`api/contact.ts`. Both call the shared `src/lib/mail-endpoint/handle.ts` (method, JSON, size cap, honeypot, validation, Gmail
+send); everything reachable from `api/` uses relative `.js` imports. Same env vars; `service` is validated server-side against
+the content slugs.
+
+Plain-language layer (built; see the work item's design.md): each service also carries `seoTitle` (<= 60 chars), a jargon-free
+`plain` line, an allow-listed `icon` name (mapped to lucide components in `src/features/services/icons.ts`, never in content),
+`steps`, `outcomes`, `phases` and an optional `glossary`; the catalogue adds hub `goals`, `workProcess` and `hubFaqs`. Diagrams are
+server-rendered ordered lists and token-coloured inline SVG (no images, no client JS). Each service and the hub get a
+build-time Open Graph image (`opengraph-image.tsx`, `force-static`); JSON-LD adds a `ProfessionalService` linked to the `Person`
+by `@id`, with `sameAs` from profile content.
+
 ## Blueprint look
 Grid background utility, technical frames with corner ticks, mono annotations, glowing nodes. Motion is CSS-only,
 transform/opacity only, and disabled under `prefers-reduced-motion`.
