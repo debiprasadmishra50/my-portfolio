@@ -8,7 +8,7 @@ type QuoteCtaProps = { title: string; text: string; serviceSlug?: string; titleI
 /** Closing call to action: request a quote (service preselected when given) or book a call. */
 export function QuoteCta({ title, text, serviceSlug, titleId }: QuoteCtaProps) {
   return (
-    <section aria-labelledby={titleId} className="mt-20 rounded-sm border border-line-strong bg-surface p-6 sm:p-10">
+    <section aria-labelledby={titleId} className="mt-24 rounded-2xl border border-line-strong bg-linear-to-br from-brand/10 via-surface to-brand-2/15 p-6 sm:p-10">
       <h2 id={titleId} className="text-[clamp(1.5rem,3vw,2rem)] font-bold text-ink">
         {title}
       </h2>
