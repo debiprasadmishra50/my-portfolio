@@ -46,6 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // data-scroll-behavior: Next turns the CSS smooth scroll off for route changes and keeps it for hash jumps.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable}`}>
       <head>
+        {/* The site has its own light/dark theme; this documented Dark Reader opt-out stops it rewriting
+            SVG attributes before hydration (a hydration mismatch). */}
+        <meta name="darkreader-lock" />
         {/* react-ok: RX-02 constant script from src/lib/theme.ts, no user input; sets the theme before first paint */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
