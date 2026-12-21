@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SiteLink } from "./site-link";
 
 type ButtonLinkProps = {
   href: string;
@@ -18,12 +19,24 @@ const variants = {
   secondary: "border border-line-strong bg-bg/70 text-ink backdrop-blur hover:border-brand hover:text-brand",
 };
 
-/** Link styled as a button (in-page anchors, mailto, file downloads and external links). Touch target >= 44 px. */
+/**
+ * Link styled as a button (in-site routes and anchors, mailto, file downloads and external links). In-site links go
+ * through `SiteLink` so Back/Forward keep working. Touch target >= 44 px.
+ */
 export function ButtonLink({ href, variant, children, external = false, download = false, className = "" }: ButtonLinkProps) {
+  const classes = `${base} ${variants[variant]} ${className}`;
+  const inSite = !external && !download && (href.startsWith("/") || href.startsWith("#"));
+  if (inSite) {
+    return (
+      <SiteLink href={href} className={classes}>
+        {children}
+      </SiteLink>
+    );
+  }
   return (
     <a
       href={href}
-      className={`${base} ${variants[variant]} ${className}`}
+      className={classes}
       download={download || undefined}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
