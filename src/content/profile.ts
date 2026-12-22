@@ -46,6 +46,8 @@ export const profileSchema = z.object({
   tagline: z.string().min(1),
   summary: z.string().min(1).max(160),
   about: z.array(z.string().min(1)).min(1).max(4),
+  /** Topics for the home-page Person JSON-LD `knowsAbout`. */
+  knowsAbout: z.array(z.string().min(1)).min(1),
   location: z.string().min(1),
   email: z.email(),
   photo: z.string().startsWith("/").nullable(),
@@ -67,15 +69,30 @@ export type Booking = z.infer<typeof bookingSchema>;
 
 export const profile: Profile = profileSchema.parse({
   name: "Debi Prasad Mishra",
-  headline: "Software Architect & Technical Lead",
+  headline: "AI-First Software Architect & Technical Lead",
   tagline:
-    "I design distributed systems that stay up under load, from event-driven microservices to production-grade AI products, and I own them all the way to release.",
+    "I design distributed systems that stay up under load, put AI at the core of the products I build, and lead teams from architecture to release.",
   summary:
-    "Software Architect & Technical Lead building event-driven microservices, scalable cloud platforms and production LLM products, from architecture to release.",
+    "AI-first Software Architect & Technical Lead: event-driven microservices, scalable cloud platforms and production GenAI, from architecture to release.",
   about: [
-    "I'm a Software Architect and Technical Lead specialising in distributed systems, microservices and scalable cloud platforms. I work across Node.js, NestJS, Python, Java, React and Next.js, and I design REST, GraphQL, gRPC, WebSocket, MCP and A2A APIs with a focus on security, performance, reliability and observability.",
-    "I have personally taken seven projects to production and contributed to two more, most of them over 4.5 years at Rapid Innovation. On XStrela I was the sole architect and technical lead: architecture, capacity planning, team management, international client relations, deliverables, code reviews and technical documentation, alongside major code contributions.",
-    "I also build LLM applications, RAG pipelines, agentic workflows and automation for production-grade GenAI. Outside of shipping, I research quantum computation, with a keen interest in quantum and post-quantum cryptography and quantum circuit design using IBM Qiskit.",
+    "I'm an AI-first Software Architect and Technical Lead with 7+ years of building software. I design distributed systems, event-driven microservices and scalable cloud platforms for security, performance, reliability and observability, across Node.js, NestJS, Python, Java, React and Next.js, with REST, GraphQL, gRPC, WebSocket, MCP and A2A APIs.",
+    "AI is part of the architecture, not an add-on: I build LLM applications, RAG pipelines, agentic workflows, real-time voice AI and layered guardrails for production-grade GenAI, and I run my own SDLC as an agentic pipeline, from requirements and architecture to tests, docs and deployment.",
+    "As a technical lead I own delivery end to end. I have personally taken seven projects to production and contributed to two more, most of them over 4.5 years at Rapid Innovation. On XStrela, now PHYND on Samsung, LG and Amazon Fire TV, I was the sole architect and technical lead: architecture, capacity planning, team management, international client relations, deliverables, code reviews and technical documentation, alongside major code contributions.",
+    "Outside of shipping, I research quantum computation, with a keen interest in quantum and post-quantum cryptography and quantum circuit design using IBM Qiskit.",
+  ],
+  knowsAbout: [
+    "Software Architecture",
+    "System Design",
+    "Distributed Systems",
+    "Microservices",
+    "Event-Driven Architecture",
+    "Cloud Architecture",
+    "Generative AI",
+    "Large Language Models",
+    "Retrieval-Augmented Generation",
+    "Agentic AI",
+    "Technical Leadership",
+    "Web3",
   ],
   location: "Bhubaneswar, Odisha, India",
   email: "debiprasadmishra50@gmail.com",
