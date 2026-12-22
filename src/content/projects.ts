@@ -32,7 +32,7 @@ export const projects: Project[] = projectsSchema.parse([
     slug: "xstrela-phynd",
     title: "XStrela → PHYND",
     summary:
-      "A Web2 + Web3 cloud-gaming asset marketplace on Ethereum and Solana, later re-architected into PHYND: an ad-revenue cloud-gaming platform for Smart TVs that streams games over the internet and replaces the console.",
+      "A Web2 + Web3 cloud-gaming asset marketplace on Ethereum and Solana, later re-architected into PHYND: an ad-revenue cloud-gaming platform, now on Samsung, LG and Amazon Fire TV, that streams games over the internet and replaces the console.",
     role: "Sole architect & technical lead",
     tags: ["Event-driven microservices", "Kafka", "NestJS", "PostgreSQL", "AWS Multi-AZ", "Ethereum", "Solana"],
     url: "https://phynd.co/",
