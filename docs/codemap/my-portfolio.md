@@ -65,7 +65,7 @@ Depends on: —
   - `education.ts` — education entries: Zod schema, type and validated data
   - `experience.ts` — work experience entries: Zod schema, type and validated data
   - `index.ts` — public API of the home feature (exports Hero)
-  - `profile.ts` — owner profile (name, headline, summary, contact): Zod schema, type and validated data
+  - `profile.ts` — owner profile (name, headline, summary, about, knowsAbout, contact): Zod schema, type and validated data
   - `projects.ts` — portfolio projects: Zod schema, type and validated data
   - `services.ts` — service catalogue (categories, services, tiers, FAQs) as typed data validated by Zod at load; imports only `zod` because the `api/quote` function bundles it
   - `skills.ts` — skill groups: Zod schema, type and validated data
