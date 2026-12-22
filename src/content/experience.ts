@@ -39,7 +39,7 @@ export const experience: ExperienceItem[] = experienceSchema.parse([
     highlights: [
       "Sole architect for XStrela (now PHYND), a Web2 + Web3 gaming marketplace and launchpad; led microservices architecture, governance, roadmap, capacity planning and international client delivery across a 3-year engagement; supported a $10M Series A raise.",
       "Engineered the platform with API Gateway, Circuit Breaking, Event Sourcing and Aggregation patterns; implemented Optimistic Concurrency Control and designed for horizontal/vertical scaling, fault tolerance, observability and Multi-AZ deployment.",
-      "Re-architected XStrela into PHYND for Samsung TV cloud gaming (ad revenue): scalable content delivery and adaptive streaming for console-free gameplay, a Web2-first platform and a roadmap for future Web3 integration.",
+      "Re-architected XStrela into PHYND, an ad-revenue cloud-gaming platform now on Samsung, LG and Amazon Fire TV: scalable content delivery and adaptive streaming for console-free gameplay, a Web2-first platform and a roadmap for future Web3 integration.",
       "Sole architect and technical lead of Monotelo, an AI-driven US tax-filing platform (web, iOS, Android) on Next.js, React Native (Expo Router) and NestJS, with Firebase push notifications.",
       "Built the Monotelo AI filing engine: W-2/1099 PDF parsing to auto-fill forms, RAG on pgvector with LLMs routed via Requesty, and an assistant that asks for missing data, explains forms and fills in answers.",
       "Architected and led the Solana Web3 Football Fantasy platform: Match Manager, Escrow and Scoring smart contracts plus a wallet-integrated frontend for secure gameplay, settlement and on-chain rewards.",

@@ -16,6 +16,7 @@ const personJsonLd = {
   name: profile.name,
   jobTitle: profile.headline,
   description: profile.summary,
+  knowsAbout: profile.knowsAbout,
   url: siteUrl,
   email: `mailto:${profile.email}`,
   address: { "@type": "PostalAddress", addressLocality: profile.location },

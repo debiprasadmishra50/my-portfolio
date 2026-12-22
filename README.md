@@ -45,10 +45,11 @@ bun run dev        # http://localhost:3000
 ### Content
 
 - All text lives in `src/content/`, not in components. Each file exports a Zod schema and the validated data; the schemas run at module load, so an invalid value throws with the field name.
-- Import content through `@/content`. Files: `profile.ts` (name, summary, about, stats, social links), `experience.ts`, `education.ts`, `projects.ts`, `skills.ts`, `architectures.ts`, `services.ts` (see Services below).
+- Import content through `@/content`. Files: `profile.ts` (name, headline, summary, about, knowsAbout, stats, social links), `experience.ts`, `education.ts`, `projects.ts`, `skills.ts`, `architectures.ts`, `services.ts` (see Services below).
 - **Reference architectures** (`architectures.ts`): one entry per hero tab (Distributed, Agentic AI, RAG, Web3). `lanes` hold node labels (2 to 6 per lane, up to 3 lanes), `edges` join nodes by `[lane, node]` index, and `projectSlug` names the project in `projects.ts` that the tab's caption links to.
 - **Skill ratings** (`skills.ts`): `rating` is 1 to 5 in 0.5 steps (`1, 1.5, … 5`). Each value shows as stars and a level label from `ratingLevels`: 5 Expert, 4.5 Advanced, 4 Experienced, 3.5 Proficient, 3 Skillful, 2.5 Competent, 2 Beginner, 1.5 Familiar, 1 Novice. The rating also sets the node size and glow on the skills map.
 - **Social links** (`profile.ts`, `social`): `personal` defaults to `true`. Set it to `false` for a page that is not you (for example a company page). Only `personal: true` links go into the Person JSON-LD `sameAs`.
+- **Person JSON-LD** (home page): `jobTitle` is `headline` and `description` is `summary`. `knowsAbout` (`profile.ts`) is a non-empty list of topics; keep it to the subjects you want search engines to associate with you.
 
 ### Services
 

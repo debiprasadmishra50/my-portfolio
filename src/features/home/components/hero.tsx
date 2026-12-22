@@ -76,7 +76,7 @@ export function Hero() {
                 <dt className="text-muted">Drawn by</dt>
                 <dd className="truncate text-ink">{profile.name}</dd>
                 <dt className="text-muted">Role</dt>
-                <dd className="truncate text-ink">{profile.headline}</dd>
+                <dd className="text-pretty text-ink">{profile.headline}</dd>
               </dl>
             </Frame>
           </div>
